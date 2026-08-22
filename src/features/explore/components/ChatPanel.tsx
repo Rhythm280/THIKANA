@@ -30,8 +30,7 @@ export function ChatPanel({
 
     return (
         <div className={cn(
-            "flex flex-col h-full bg-white/60 rounded-[2rem] border border-[#2C3E2D]/10 shadow-[0_24px_60px_rgba(30,20,10,0.08)] overflow-hidden isolate",
-            isMobile && "lg:hidden",
+            "flex flex-col h-full bg-[#F4F1EA] lg:bg-white/60 lg:rounded-[2rem] lg:border border-[#2C3E2D]/10 lg:shadow-[0_24px_60px_rgba(30,20,10,0.08)] overflow-hidden isolate",
         )}>
             <ChatHeader
                 activeChat={activeChat}
@@ -41,15 +40,17 @@ export function ChatPanel({
                 onBack={onBack}
             />
 
-            <MessageList
-                messages={chatMessages}
-                isGeneral={isGeneral}
-                isEmpty={isEmpty}
-                emptyTitle={isGeneral ? "No stories shared yet" : "Start the conversation"}
-                emptyDescription={isGeneral
-                    ? "Be the first to say hello in the cafe."
-                    : `Send ${traveler?.name || "them"} a message to start your conversation.`}
-            />
+            <div className="flex-1 min-h-0 overflow-hidden">
+                <MessageList
+                    messages={chatMessages}
+                    isGeneral={isGeneral}
+                    isEmpty={isEmpty}
+                    emptyTitle={isGeneral ? "No stories shared yet" : "Start the conversation"}
+                    emptyDescription={isGeneral
+                        ? "Be the first to say hello in the cafe."
+                        : `Send ${traveler?.name || "them"} a message to start your conversation.`}
+                />
+            </div>
 
             <ChatInput
                 onSend={onSendMessage}

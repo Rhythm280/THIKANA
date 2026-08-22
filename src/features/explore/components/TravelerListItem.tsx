@@ -16,10 +16,10 @@ export function TravelerListItem({ traveler, isActive, isGeneralChat, onClick, l
         <button
             onClick={onClick}
             className={cn(
-                "w-full flex items-center gap-3 p-3 rounded-xl transition-all duration-200 text-left",
+                "w-full flex items-center gap-4 p-3 lg:gap-3 lg:p-3 rounded-[16px] transition-all duration-200 text-left active:scale-[0.98] min-h-[72px]",
                 isActive
-                    ? "bg-[#C85A32]/10 border border-[#C85A32]/20"
-                    : "hover:bg-[#F4F1EA] border border-transparent",
+                    ? "bg-[#C85A32]/10 border border-[#C85A32]/20 shadow-[0_2px_8px_rgba(200,90,50,0.08)]"
+                    : "hover:bg-[#F4F1EA] active:bg-[#C85A32]/5 border border-transparent",
             )}
         >
             <div className="relative flex-shrink-0">
@@ -27,17 +27,17 @@ export function TravelerListItem({ traveler, isActive, isGeneralChat, onClick, l
                     <Image
                         src={traveler.avatar}
                         alt={traveler.name}
-                        width={40}
-                        height={40}
-                        className="h-10 w-10 rounded-full object-cover"
+                        width={46}
+                        height={46}
+                        className="h-[46px] w-[46px] rounded-full object-cover"
                     />
                 ) : (
-                    <div className="h-10 w-10 rounded-full bg-[#C85A32]/20 flex items-center justify-center">
-                        <span className="text-sm font-semibold text-[#C85A32]">{traveler.name.charAt(0)}</span>
+                    <div className="h-[46px] w-[46px] rounded-full bg-[#C85A32]/20 flex items-center justify-center">
+                        <span className="text-[15px] font-semibold text-[#C85A32]">{traveler.name.charAt(0)}</span>
                     </div>
                 )}
                 <span className={cn(
-                    "absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-white",
+                    "absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-[2.5px] border-white",
                     traveler.status === "online" ? "bg-green-500" : "bg-gray-400",
                 )} aria-hidden="true" />
             </div>
@@ -59,13 +59,13 @@ export function TravelerListItem({ traveler, isActive, isGeneralChat, onClick, l
                 </div>
 
                 {!isGeneralChat && (
-                    <p className="text-xs text-[#3E2723]/50 truncate">{traveler.role}</p>
+                    <p className="text-[13px] text-[#3E2723]/60 truncate mt-0.5">{traveler.role}</p>
                 )}
 
                 {lastMessage && !isGeneralChat && (
-                    <p className="text-xs text-[#3E2723]/40 truncate flex items-center gap-1.5">
-                        <MessageSquare size={10} aria-hidden="true" />
-                        {lastMessage}
+                    <p className="text-[12px] text-[#3E2723]/40 flex items-center gap-1.5 mt-1">
+                        <MessageSquare size={11} className="shrink-0" aria-hidden="true" />
+                        <span className="truncate">{lastMessage}</span>
                     </p>
                 )}
             </div>

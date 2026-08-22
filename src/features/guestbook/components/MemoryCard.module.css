@@ -1,0 +1,82 @@
+.card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background-color: rgba(255, 255, 255, 0.7);
+    transition: all 300ms ease;
+    border: 1px solid rgba(62, 39, 35, 0.08); /* --color-wood at 8% */
+}
+
+.card:hover {
+    border-color: rgba(200, 90, 50, 0.3); /* --color-terracotta at 30% */
+    box-shadow: 0 16px 40px rgba(30, 20, 10, 0.1);
+}
+
+.cardActive {
+    border: 2px solid var(--color-terracotta);
+    box-shadow: 0 0 20px rgba(200, 90, 50, 0.25);
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+.cardActive:focus-visible {
+    outline: 2px solid rgba(200, 90, 50, 0.3);
+    outline-offset: 2px;
+}
+
+.imageWrapper {
+    position: relative;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+}
+
+.proximityBadge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--color-terracotta);
+    padding: 0.25rem 0.625rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-parchment);
+    box-shadow: 0 4px 12px rgba(200, 90, 50, 0.4);
+}
+
+.content {
+    padding: var(--space-md);
+}
+
+.locationTitle {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-deep);
+    transition: color 200ms;
+}
+
+.card:hover .locationTitle {
+    color: var(--color-terracotta);
+}
+
+.storyQuote {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 2;
+    color: rgba(46, 36, 27, 0.8);
+    border-left: 4px solid rgba(200, 90, 50, 0.2);
+    padding-left: 1rem;
+    font-style: italic;
+}
+
+.travelerRow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(62, 39, 35, 0.08);
+}

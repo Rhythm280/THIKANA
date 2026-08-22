@@ -6,14 +6,16 @@ import { MapPin, Footprints } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 import type { Memory } from "@/src/features/guestbook/types";
 import { useReducedMotion } from "@/src/hooks";
+import styles from "./MemoryCard.module.css";
 
 interface MemoryCardProps {
     memory: Memory;
     isActive?: boolean;
     onClick?: () => void;
+    priority?: boolean;
 }
 
-export function MemoryCard({ memory, isActive, onClick }: MemoryCardProps) {
+export function MemoryCard({ memory, isActive, onClick, priority }: MemoryCardProps) {
     const prefersReducedMotion = useReducedMotion();
 
     return (
@@ -21,12 +23,7 @@ export function MemoryCard({ memory, isActive, onClick }: MemoryCardProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-            className={cn(
-                "group relative overflow-hidden rounded-[2rem] border bg-white/70 transition-all duration-300",
-                isActive
-                    ? "border-2 border-[#C85A32] shadow-[0_0_20px_rgba(200,90,50,0.25)] ring-2 ring-[#C85A32]/30"
-                    : "border-[#3E2723]/[0.08] hover:border-[#C85A32]/30 hover:shadow-[0_16px_40px_rgba(30,20,10,0.1)]",
-            )}
+            className={cn("group", styles.card, isActive && styles.cardActive)}
             onClick={onClick}
             role={onClick ? "button" : undefined}
             tabIndex={onClick ? 0 : undefined}
@@ -44,11 +41,12 @@ export function MemoryCard({ memory, isActive, onClick }: MemoryCardProps) {
             )}
 
             {/* Image */}
-            <div className="relative aspect-[4/3] overflow-hidden">
+            <div className={styles.imageWrapper}>
                 <Image
                     src={memory.image}
                     alt={memory.imageAlt}
                     fill
+                    priority={priority}
                     sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 45vw"
                     className={cn(
                         "object-cover transition-transform duration-700",
@@ -59,7 +57,7 @@ export function MemoryCard({ memory, isActive, onClick }: MemoryCardProps) {
                     <div className="absolute inset-0 border-4 border-[#C85A32]/50 pointer-events-none" aria-hidden="true" />
                 )}
                 {memory.isActiveProximity && (
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-[#C85A32] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#F4F1EA] shadow-[0_4px_12px_rgba(200,90,50,0.4)]" aria-live="polite">
+                    <div className={styles.proximityBadge} aria-live="polite">
                         <span className="relative" aria-hidden="true">
                             <motion.span
                                 initial={false}
@@ -74,7 +72,7 @@ export function MemoryCard({ memory, isActive, onClick }: MemoryCardProps) {
             </div>
 
             {/* Content */}
-            <div className="p-6 space-y-4">
+            <div className={styles.content}>
                 {/* Meta row */}
                 <div className="flex flex-wrap items-center gap-3 text-sm">
                     <time className="flex items-center gap-1.5 text-[#C85A32] font-medium uppercase tracking-[0.15em]" dateTime={memory.timestamp}>
@@ -88,17 +86,17 @@ export function MemoryCard({ memory, isActive, onClick }: MemoryCardProps) {
                 </div>
 
                 {/* Location */}
-                <h3 className="font-serif text-xl font-semibold text-[#2E241B] group-hover:text-[#C85A32] transition-colors">
+                <h3 className={styles.locationTitle}>
                     {memory.location}
                 </h3>
 
                 {/* Story */}
-                <blockquote className="font-serif text-base leading-8 text-[#2E241B]/80 border-l-4 border-[#C85A32]/20 pl-4 italic">
+                <blockquote className={styles.storyQuote}>
                     &ldquo;{memory.story}&rdquo;
                 </blockquote>
 
                 {/* Traveler */}
-                <div className="flex items-center gap-3 pt-2 border-t border-[#3E2723]/[0.08]">
+                <div className={styles.travelerRow}>
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3E2723] text-xs font-semibold text-[#F4F1EA]">
                         {memory.traveler.charAt(0)}
                     </div>

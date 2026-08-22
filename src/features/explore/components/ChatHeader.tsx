@@ -19,7 +19,7 @@ export function ChatHeader({ activeChat, travelers, cafeName, isMobile, onBack }
     if (isMobile && onBack) {
         return (
             <div className="flex items-center justify-between h-14 px-4 border-b border-[#2C3E2D]/10 bg-white/80 backdrop-blur-sm">
-                <button onClick={onBack} className="p-2 rounded-lg hover:bg-[#F4F1EA] transition-colors" aria-label="Back to travelers">
+                <button onClick={onBack} className="p-3 -ml-2 rounded-xl active:bg-[#F4F1EA] hover:bg-[#F4F1EA] transition-colors active:scale-[0.95]" aria-label="Back to travelers">
                     <ArrowLeft size={20} className="text-[#2E241B]" />
                 </button>
                 <div className="flex-1 flex items-center justify-center">

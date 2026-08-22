@@ -38,15 +38,6 @@ export interface PromisePin {
     createdAt: string;
 }
 
-export interface SharedMemory {
-    id: string;
-    traveler: string;
-    place: string;
-    note: string;
-    image: string;
-    pathsCrossed: number;
-    createdAt: string;
-}
 
 export const travelerProfile: Traveler = {
     id: "traveler-1",
@@ -141,25 +132,4 @@ export const promisePins: PromisePin[] = [
     },
 ];
 
-export const sharedMemories: SharedMemory[] = [
-    {
-        id: "m-1",
-        traveler: "Mira",
-        place: "The tea house at Nako",
-        note: "We traded sketches over buttered bread and watched snow settle on the fields.",
-        image:
-            "https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=900&q=80",
-        pathsCrossed: 8,
-        createdAt: "3 days ago",
-    },
-    {
-        id: "m-2",
-        traveler: "Rohan",
-        place: "The lakeside trail near Tso Moriri",
-        note: "We walked until the sun dropped behind the hills and found a quiet place to listen.",
-        image:
-            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
-        pathsCrossed: 11,
-        createdAt: "1 week ago",
-    },
-];
+

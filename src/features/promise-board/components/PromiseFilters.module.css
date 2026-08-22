@@ -1,0 +1,32 @@
+.filtersGroup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem; /* gap-2 */
+}
+
+.filterButton {
+    border-radius: 9999px;
+    padding: 0.375rem 0.75rem; /* px-3 py-1.5 */
+    font-size: 0.75rem; /* text-xs */
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.filterButtonActive {
+    background-color: var(--color-wood);
+    color: var(--color-parchment);
+    box-shadow: var(--shadow-md);
+}
+
+.filterButtonInactive {
+    background-color: color-mix(in srgb, #ffffff 60%, transparent);
+    color: var(--color-wood);
+}
+
+.filterButtonInactive:hover {
+    background-color: color-mix(in srgb, #ffffff 80%, transparent);
+}

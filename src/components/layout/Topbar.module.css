@@ -1,0 +1,102 @@
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: color-mix(in srgb, var(--color-parchment) 85%, transparent);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: var(--border-glass);
+    box-shadow: 0 4px 24px rgba(62, 39, 35, 0.06);
+}
+
+.accentLine {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--color-terracotta) 20%, transparent), transparent);
+}
+
+.container {
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    max-width: 80rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-sm) var(--space-sm);
+}
+
+@media (min-width: 640px) {
+    .container {
+        padding-left: var(--space-md);
+        padding-right: var(--space-md);
+    }
+}
+
+@media (min-width: 1024px) {
+    .container {
+        padding-left: var(--space-lg);
+        padding-right: var(--space-lg);
+    }
+}
+
+.brand {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    color: var(--color-wood);
+    text-decoration: none;
+}
+
+.desktopNav {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .desktopNav {
+        display: flex;
+    }
+}
+
+.navLink {
+    border-radius: 9999px;
+    color: color-mix(in srgb, var(--color-wood) 75%, transparent);
+    transition: all 0.2s ease;
+}
+
+.navLink:hover {
+    background-color: color-mix(in srgb, var(--color-terracotta) 8%, transparent);
+    color: var(--color-terracotta);
+}
+
+.navLinkActive {
+    background-color: color-mix(in srgb, var(--color-terracotta) 8%, transparent);
+    color: var(--color-terracotta);
+    font-weight: 500;
+}
+
+.mobileMenuBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs);
+    color: var(--color-wood);
+    transition: background-color 0.2s ease;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+@media (min-width: 768px) {
+    .mobileMenuBtn {
+        display: none;
+    }
+}
+
+.mobileMenuBtn:hover {
+    background-color: color-mix(in srgb, var(--color-wood) 5%, transparent);
+}

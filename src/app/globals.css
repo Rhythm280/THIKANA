@@ -9,15 +9,35 @@
   --accent-soft: #e8c8a8;
   --ink: #1f1b16;
 
-  --cafe-parchment: #F4F1EA;
-  --cafe-wood: #3E2723;
-  --cafe-wood-light: #5D4037;
-  --cafe-golden: #FFB300;
-  --cafe-terracotta: #C85A32;
-  --cafe-forest: #2C3E2D;
-  --cafe-deep: #1A261B;
-  --cafe-cream: #FFF8E7;
-  --cafe-warm-white: #FAF3E8;
+  /* ── Core THIKANA Colors ───────────────────────────── */
+  --color-parchment: #F4F1EA;
+  --color-forest: #2C3E2D;
+  --color-terracotta: #C85A32;
+  --color-wood: #3E2723;
+  --color-wood-light: #5D4037;
+  --color-deep: #1A261B;
+  
+  /* ── Radius ─────────────────────────────────────────── */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
+  
+  /* ── Shadows ────────────────────────────────────────── */
+  --shadow-sm: 0 4px 12px rgba(30,20,10,0.04);
+  --shadow-md: 0 12px 30px rgba(30,20,10,0.06);
+  --shadow-lg: 0 24px 80px rgba(30,20,10,0.08);
+  --shadow-glass: 0 16px 60px rgba(30,20,10,0.12);
+
+  /* ── Spacing ────────────────────────────────────────── */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  
+  /* ── Borders ────────────────────────────────────────── */
+  --border-glass: 1px solid rgba(62, 39, 35, 0.08);
 }
 
 @theme inline {
@@ -301,4 +321,13 @@ body {
 
 .skip-link:focus {
   top: 1rem;
+}
+/* ── Mobile Explore View Overrides ───────────────────────────── */
+@media (max-width: 1023px) {
+    body:has(.explore-mobile-view) {
+        overflow: hidden;
+    }
+    body:has(.explore-mobile-view) footer {
+        display: none !important;
+    }
 }

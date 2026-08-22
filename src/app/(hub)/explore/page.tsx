@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { X } from "lucide-react";
 import { cn } from "@/src/lib/utils";
@@ -79,50 +79,64 @@ export default function ExplorePage() {
     const showChat = isMobile ? isMobileChatOpen : true;
 
     return (
-        <div className="h-[calc(100vh-80px)] overflow-hidden bg-[#F4F1EA] p-4 lg:p-6 rounded-2xl lg:rounded-3xl">
-            {/* Mobile: Sidebar */}
-            {isMobile && showSidebar && (
-                <div className="fixed inset-0 z-40 lg:hidden flex flex-col bg-white/95 backdrop-blur-sm">
-                    <div className="flex items-center justify-between h-14 px-4 border-b border-[#2C3E2D]/10 bg-white/80 backdrop-blur-sm">
-                        <button onClick={() => setIsMobileSidebarOpen(false)} className="p-2 rounded-lg hover:bg-[#F4F1EA] transition-colors" aria-label="Close">
-                            <X size={20} className="text-[#2E241B]" />
-                        </button>
-                        <div className="flex-1 flex items-center justify-center">
-                            <p className="font-semibold text-sm text-[#2E241B]">Nearby Travelers</p>
-                        </div>
-                        <div className="w-10" />
-                    </div>
-                    <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
-                        <TravelerList
-                            travelers={exploreTravelers}
-                            activeChat={activeChat}
-                            onSelectChat={handleSelectChat}
-                            messages={messages}
-                            cafeId={cafeRoom.id}
-                            cafeName={cafeRoom.name}
-                            travelerCount={cafeRoom.travelersNearby}
-                        />
-                    </div>
-                </div>
-            )}
-
-            {/* Mobile: Chat */}
-            {isMobile && showChat && activeChat && (
-                <div className="fixed inset-0 z-50 lg:hidden flex flex-col bg-white/95 backdrop-blur-sm">
-<ChatPanel
-    activeChat={activeChat}
-    travelers={exploreTravelers}
-    allMessages={messages}
-    cafeName={cafeRoom.name}
-    onSendMessage={handleSendMessage}
-    isMobile={true}
-    onBack={handleBack}
+        <div className="-mx-4 -my-6 sm:-mx-6 sm:-my-8 lg:mx-0 lg:my-0 h-[calc(100dvh-64px)] lg:h-[calc(100dvh-80px)] overflow-hidden bg-[#F4F1EA] lg:p-6 lg:rounded-3xl relative">
+            
+            {/* MOBILE VIEW */}
+            <div className={cn(
+                "flex lg:hidden flex-col h-full w-full bg-[#F4F1EA]",
+                showChat ? "hidden" : "flex"
+            )}>
+                {/* CafeHeader */}
+                <div className="shrink-0 pt-4 px-4 pb-0">
+                    <CafeHeader
+                        cafeName={cafeRoom.name}
+                        location={cafeRoom.location}
+                        travelerCount={cafeRoom.travelersNearby}
+                        activeRoom={cafeRoom.name}
                     />
                 </div>
-            )}
 
-            {/* Desktop: Full App Layout */}
-            <div className="hidden lg:flex h-full overflow-hidden gap-6">
+                {/* Radar */}
+                <div className="relative shrink-0 h-[160px] mx-4 mt-4 rounded-3xl overflow-hidden shadow-[inset_0_0_0_1px_rgba(44,62,45,0.06),inset_0_8px_30px_rgba(44,62,45,0.04)] bg-[#F4F1EA]">
+                    <MiniMap
+                        travelers={exploreTravelers}
+                        activeTravelerId={activeChat.type === "traveler" ? activeChat.id : null}
+                        onTravelerClick={(id) => handleSelectChat({ type: "traveler", id })}
+                    />
+                </div>
+
+                {/* Traveler List (Scrollable Sheet) */}
+                <div className="flex-1 min-h-0 flex flex-col bg-white/40 rounded-3xl border border-[#2C3E2D]/10 overflow-hidden shadow-[0_-4px_24px_rgba(30,20,10,0.02)] m-4 p-3 pt-4">
+                    <TravelerList
+                        travelers={exploreTravelers}
+                        activeChat={activeChat}
+                        onSelectChat={handleSelectChat}
+                        messages={messages}
+                        cafeId={cafeRoom.id}
+                        cafeName={cafeRoom.name}
+                        travelerCount={cafeRoom.travelersNearby}
+                    />
+                </div>
+            </div>
+
+            {/* MOBILE CHAT VIEW */}
+            <div className={cn(
+                "flex lg:hidden flex-col h-full w-full bg-[#F4F1EA]",
+                !showChat ? "hidden" : "flex"
+            )}>
+                <ChatPanel
+                    activeChat={activeChat}
+                    travelers={exploreTravelers}
+                    allMessages={messages}
+                    cafeName={cafeRoom.name}
+                    onSendMessage={handleSendMessage}
+                    isMobile={true}
+                    onBack={handleBack}
+                />
+            </div>
+
+            {/* DESKTOP VIEW */}
+            <div className="hidden lg:flex h-full w-full overflow-hidden gap-6">
                 {/* SIDEBAR */}
                 <aside className={cn(
                     "flex flex-col w-full max-w-md flex-shrink-0 border border-[#2C3E2D]/10 bg-white/60 shadow-[0_24px_60px_rgba(30,20,10,0.08)] rounded-[2rem]",
@@ -136,12 +150,12 @@ export default function ExplorePage() {
                             activeRoom={cafeRoom.name}
                         />
 
-                        <div className="relative h-48 flex-shrink-0 rounded-xl overflow-hidden border border-[#2C3E2D]/10 bg-[#F4F1EA]">
-<MiniMap
-    travelers={exploreTravelers}
-    activeTravelerId={activeChat.type === "traveler" ? activeChat.id : null}
-    onTravelerClick={(id) => handleSelectChat({ type: "traveler", id })}
-/>
+                        <div className="relative h-48 flex-shrink-0 rounded-xl overflow-hidden border border-[#2C3E2D]/10 bg-[#F4F1EA] my-4">
+                            <MiniMap
+                                travelers={exploreTravelers}
+                                activeTravelerId={activeChat.type === "traveler" ? activeChat.id : null}
+                                onTravelerClick={(id) => handleSelectChat({ type: "traveler", id })}
+                            />
                         </div>
 
                         <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
@@ -160,14 +174,14 @@ export default function ExplorePage() {
 
                 {/* CHAT PANEL */}
                 <div className="flex-1 flex flex-col min-w-0">
-<ChatPanel
-    activeChat={activeChat}
-    travelers={exploreTravelers}
-    allMessages={messages}
-    cafeName={cafeRoom.name}
-    onSendMessage={handleSendMessage}
-    isMobile={false}
-/>
+                    <ChatPanel
+                        activeChat={activeChat}
+                        travelers={exploreTravelers}
+                        allMessages={messages}
+                        cafeName={cafeRoom.name}
+                        onSendMessage={handleSendMessage}
+                        isMobile={false}
+                    />
                 </div>
             </div>
         </div>

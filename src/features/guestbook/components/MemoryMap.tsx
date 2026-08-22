@@ -10,7 +10,7 @@ import { MapFallback } from "@/src/features/promise-board/components/MapFallback
 
 interface MapFocusControllerProps {
     memories: Memory[];
-    activeMemoryId: string | null;
+    activeMemoryId?: string | null;
 }
 
 function MapFocusController({ memories, activeMemoryId }: MapFocusControllerProps) {
@@ -33,8 +33,8 @@ function MapFocusController({ memories, activeMemoryId }: MapFocusControllerProp
 
 interface MemoryMapProps {
     memories: Memory[];
-    activeMemoryId: string | null;
-    onMemoryClick: (memoryId: string) => void;
+    activeMemoryId?: string | null;
+    onMemoryClick?: (memoryId: string) => void;
 }
 
 function MemoryMapInner({ memories, activeMemoryId, onMemoryClick }: MemoryMapProps) {
@@ -65,7 +65,7 @@ function MemoryMapInner({ memories, activeMemoryId, onMemoryClick }: MemoryMapPr
             ref={mapRef}
             center={defaultCenter}
             zoom={defaultZoom}
-            className="h-full w-full rounded-[1.5rem]"
+            className="h-full w-full min-h-[400px] rounded-[1.5rem]"
             zoomControl={false}
             scrollWheelZoom={true}
             maxBounds={bounds ? [[26, 70], [36, 85]] : undefined}
@@ -95,7 +95,7 @@ function MemoryMapInner({ memories, activeMemoryId, onMemoryClick }: MemoryMapPr
                             ),
                         }}
                         eventHandlers={{
-                            click: () => onMemoryClick(memory.id),
+                            click: () => onMemoryClick?.(memory.id),
                         }}
                     >
                         <Popup
@@ -120,18 +120,15 @@ function MemoryMapInner({ memories, activeMemoryId, onMemoryClick }: MemoryMapPr
     );
 }
 
-interface MemoryMapProps {
-    memories: Memory[];
-    activeMemoryId: string | null;
-    onMemoryClick: (memoryId: string) => void;
-}
 
 export function MemoryMap({ memories, activeMemoryId, onMemoryClick }: MemoryMapProps) {
     return (
-        <MapErrorBoundary
-            fallback={<MapFallback variant="error" message="The memory map couldn't load. Your memories are still safe." />}
-        >
-            <MemoryMapInner memories={memories} activeMemoryId={activeMemoryId} onMemoryClick={onMemoryClick} />
-        </MapErrorBoundary>
+        <div className="flex flex-col flex-1 h-full w-full min-h-0">
+            <MapErrorBoundary
+                fallback={<MapFallback variant="error" message="The memory map couldn't load. Your memories are still safe." />}
+            >
+                <MemoryMapInner memories={memories} activeMemoryId={activeMemoryId} onMemoryClick={onMemoryClick} />
+            </MapErrorBoundary>
+        </div>
     );
 }

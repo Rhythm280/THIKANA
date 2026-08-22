@@ -68,6 +68,7 @@ export const guestbookMemories: Memory[] = [
         timestamp: "3 weeks ago",
         pathsCrossed: 3,
         coordinates: { latitude: 32.4000, longitude: 77.6500 },
-        isActiveProximity: false,
     },
 ];
+
+export const profileFeedMemories: Memory[] = guestbookMemories.slice(0, 2);

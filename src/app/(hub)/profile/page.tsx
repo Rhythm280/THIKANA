@@ -1,8 +1,11 @@
-"use client";
 
-import { motion } from "framer-motion";
 import Image from "next/image";
-import { sharedMemories, travelerProfile } from "@/src/data/musafir";
+import { travelerProfile } from "@/src/data/musafir";
+import { guestbookMemories, profileFeedMemories } from "@/src/features/guestbook/types";
+import { MemoryCard } from "@/src/features/guestbook/components/MemoryCard";
+import { GuestbookList } from "@/src/features/guestbook/components/GuestbookList";
+
+import { ClientMemoryMap as MemoryMap } from "@/src/features/guestbook/components/ClientMemoryMap";
 
 export default function ProfilePage() {
     return (
@@ -44,57 +47,34 @@ export default function ProfilePage() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] items-start">
-                <div className="rounded-[2rem] border border-[#3E2723]/[0.08] bg-[#F4F1EA] p-6 shadow-[0_24px_80px_rgba(30,20,10,0.08)]">
+                <div className="flex min-w-0 flex-col gap-6">
+                    <div className="rounded-[2rem] border border-[#3E2723]/[0.08] bg-[#F4F1EA] p-6 shadow-[0_24px_80px_rgba(30,20,10,0.08)]">
                     <h3 className="font-serif text-xl font-semibold text-[#2E241B]">Shared memory cards</h3>
                     <div className="mt-4 space-y-4">
-                        {sharedMemories.map((memory, index) => (
-                            <motion.div
-                                key={memory.id}
-                                initial={{ opacity: 0, y: 14 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.08 }}
-                                className="overflow-hidden rounded-[1.5rem] border border-[#3E2723]/[0.08] bg-white/70"
-                            >
-                                <Image
-                                    src={memory.image}
-                                    alt={memory.place}
-                                    width={900}
-                                    height={480}
-                                    className="w-full object-cover"
-                                    style={{ width: "100%", height: "auto" }}
-                                />
-                                <div className="p-4">
-                                    <div className="flex items-center justify-between">
-                                        <p className="text-sm uppercase tracking-[0.24em] text-[#C85A32]">{memory.createdAt}</p>
-                                        <p className="rounded-full bg-[#F4F1EA] px-3 py-1 text-sm text-[#2C3E2D]">Paths crossed {memory.pathsCrossed} times</p>
-                                    </div>
-                                    <h4 className="mt-3 text-lg font-semibold text-[#1A261B]">{memory.place}</h4>
-                                    <p className="mt-2 text-sm leading-7 text-[#1A261B]/75">{memory.note}</p>
-                                    <p className="mt-3 text-sm font-semibold text-[#2C3E2D]">Shared with {memory.traveler}</p>
-                                </div>
-                            </motion.div>
+                        {profileFeedMemories.map((memory, index) => (
+                            <MemoryCard key={memory.id} memory={memory} priority={index < 2} />
                         ))}
                     </div>
                 </div>
 
-                <div className="lg:sticky lg:top-22 lg:max-h-[calc(100vh-120px)] rounded-[2rem] border border-[#3E2723]/[0.08] bg-white/60 p-6 shadow-[0_24px_80px_rgba(30,20,10,0.08)] backdrop-blur-md">
-                    <h3 className="font-serif text-xl font-semibold text-[#2E241B]">Guestbook entries</h3>
-                    <div className="mt-5 space-y-4">
-                        {[
-                            "A warm conversation over chai led to a map of hidden lanes.",
-                            "We traded stories by the river until the stars became too bright to ignore.",
-                            "One shared glance at the market was enough to spark a full day of wandering.",
-                        ].map((entry, index) => (
-                            <motion.div
-                                key={entry}
-                                initial={{ opacity: 0, x: 12 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: index * 0.08 }}
-                                className="rounded-[1.25rem] border border-[#3E2723]/[0.08] bg-[#F4F1EA] p-4 font-serif text-sm leading-7 text-[#2E241B]/70"
-                            >
-                                {entry}
-                            </motion.div>
-                        ))}
+
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-6">
+                    <div className="flex min-w-0 flex-col rounded-[2rem] border border-[#3E2723]/[0.08] bg-white/60 p-6 shadow-[0_24px_80px_rgba(30,20,10,0.08)] backdrop-blur-md overflow-hidden h-[450px]">
+                        <MemoryMap
+                            memories={guestbookMemories}
+                        />
+                    </div>
+
+                    <div className="flex min-w-0 flex-col rounded-[2rem] border border-[#3E2723]/[0.08] bg-white/60 p-6 shadow-[0_24px_80px_rgba(30,20,10,0.08)] backdrop-blur-md">
+                        <div className="pb-5">
+                            <h3 className="font-serif text-xl font-semibold text-[#2E241B]">Guestbook Entries</h3>
+                            <p className="mt-2 text-sm text-[#2E241B]/70">Notes and reflections left by travelers who crossed your path.</p>
+                        </div>
+                        <div className="space-y-4">
+                            <GuestbookList />
+                        </div>
                     </div>
                 </div>
             </div>

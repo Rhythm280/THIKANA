@@ -21,7 +21,7 @@ function RadarSweep({ isActive }: { isActive: boolean }) {
             strokeLinecap="round"
             opacity={0.7}
             filter="drop-shadow(0 0 6px #C85A32)"
-            animate={isActive ? { rotate: 360 } : {}}
+            animate={isActive ? { rotate: 360 } : undefined}
             transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
             style={{ transformOrigin: "50% 50%", transformBox: "view-box" }}
         />
@@ -47,6 +47,7 @@ function TravelerBlip({ traveler, isActive, maxRadius, onClick }: { traveler: Tr
                     cx={x}
                     cy={y}
                     r={14}
+                    initial={{ r: 14 }}
                     fill="none"
                     stroke="#C85A32"
                     strokeWidth={2}
@@ -62,6 +63,7 @@ function TravelerBlip({ traveler, isActive, maxRadius, onClick }: { traveler: Tr
                 cx={x}
                 cy={y}
                 r={isActive ? 7 : 5}
+                initial={{ r: isActive ? 7 : 5 }}
                 fill={isActive ? "#C85A32" : "#2C3E2D"}
                 stroke={isActive ? "#C85A32" : "#F4F1EA"}
                 strokeWidth={isActive ? 2 : 1.5}
@@ -135,9 +137,10 @@ function RadarCenter({ isActive }: { isActive: boolean }) {
                 cx={120}
                 cy={120}
                 r={5}
+                initial={{ r: 5 }}
                 fill="#C85A32"
                 filter="drop-shadow(0 0 8px #C85A32)"
-                animate={isActive ? { r: [5, 7, 5] } : {}}
+                animate={isActive ? { r: [5, 7, 5] } : undefined}
                 transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
             />
             {/* Outer pulse rings */}
@@ -145,22 +148,24 @@ function RadarCenter({ isActive }: { isActive: boolean }) {
                 cx={120}
                 cy={120}
                 r={9}
+                initial={{ r: 9, opacity: 0.4 }}
                 fill="none"
                 stroke="#C85A32"
                 strokeWidth={1.5}
                 opacity={0.4}
-                animate={isActive ? { r: [9, 13], opacity: [0.4, 0] } : {}}
+                animate={isActive ? { r: [9, 13], opacity: [0.4, 0] } : undefined}
                 transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
             />
             <motion.circle
                 cx={120}
                 cy={120}
                 r={13}
+                initial={{ r: 13, opacity: 0.2 }}
                 fill="none"
                 stroke="#C85A32"
                 strokeWidth={1}
                 opacity={0.2}
-                animate={isActive ? { r: [13, 17], opacity: [0.2, 0] } : {}}
+                animate={isActive ? { r: [13, 17], opacity: [0.2, 0] } : undefined}
                 transition={{ duration: 2, repeat: Infinity, delay: 1, ease: "easeOut" }}
             />
         </g>
@@ -238,8 +243,8 @@ export function Radar({ travelers, activeTravelerId, onTravelerClick }: RadarPro
     const maxRadius = 100;
 
     return (
-        <div className="h-48 w-full rounded-xl overflow-hidden border border-[#2C3E2D]/10 bg-[#F4F1EA] relative">
-            <svg viewBox="0 0 240 240" className="w-full h-full" aria-label="Nearby travelers radar">
+        <div className="w-full h-full relative flex items-center justify-center">
+            <svg viewBox="0 0 240 240" className="w-full h-full object-cover" aria-label="Nearby travelers radar">
                 <RadarGrid maxRadius={maxRadius} />
                 <RadarLegend maxRadius={maxRadius} />
                 <RadarCardinals maxRadius={maxRadius} />
