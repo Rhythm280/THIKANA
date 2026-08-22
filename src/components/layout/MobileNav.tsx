@@ -4,15 +4,16 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, X } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/src/lib/utils";
+import { useMobileNav } from "@/src/components/layout/MobileNavContext";
 
 export interface MobileNavProps {
-    isOpen: boolean;
-    onClose: () => void;
     links?: Array<{ href: string; label: string }>;
     className?: string;
 }
 
-export function MobileNav({ isOpen, onClose, links, className }: MobileNavProps) {
+export function MobileNav({ links, className }: MobileNavProps) {
+    const { isOpen, close } = useMobileNav();
+
     const defaultLinks = [
         { href: "/", label: "Home" },
         { href: "/experiences", label: "Experiences" },
@@ -31,7 +32,7 @@ export function MobileNav({ isOpen, onClose, links, className }: MobileNavProps)
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     className={cn("fixed inset-0 z-50 bg-[#2E241B]/70 backdrop-blur-sm md:hidden", className)}
-                    onClick={onClose}
+                    onClick={close}
                 >
                     <motion.aside
                         initial={{ x: "-100%" }}
@@ -44,7 +45,7 @@ export function MobileNav({ isOpen, onClose, links, className }: MobileNavProps)
                         <div>
                             <div className="mb-8 flex items-center justify-between">
                                 <span className="text-lg font-semibold uppercase tracking-[0.3em] text-[#2C3E2D]">Menu</span>
-                                <button type="button" onClick={onClose} className="rounded-full border border-[#2C3E2D]/15 p-2 text-[#2C3E2D]">
+                                <button type="button" onClick={close} className="rounded-full border border-[#2C3E2D]/15 p-2 text-[#2C3E2D]">
                                     <X size={16} />
                                 </button>
                             </div>
@@ -54,7 +55,7 @@ export function MobileNav({ isOpen, onClose, links, className }: MobileNavProps)
                                     <Link
                                         key={link.href}
                                         href={link.href}
-                                        onClick={onClose}
+                                        onClick={close}
                                         className="flex items-center justify-between rounded-2xl border border-[#2C3E2D]/10 bg-white/70 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#1A261B]"
                                     >
                                         {link.label}

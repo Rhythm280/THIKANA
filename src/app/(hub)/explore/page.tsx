@@ -1,121 +1,173 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Compass, MapPin, Radio, SendHorizonal } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import { X } from "lucide-react";
+import { cn } from "@/src/lib/utils";
+import {
+    CafeHeader,
+    TravelerList,
+    ChatPanel,
+} from "@/src/features/explore/components";
+import {
+    exploreTravelers,
+    cafeRoom,
+    initialMessages,
+    type ChatTarget,
+    type ChatMessage,
+} from "@/src/features/explore/types";
 
-const travelers = [
-    { id: 1, name: "Nika", distance: "0.8 km", x: 22, y: 34 },
-    { id: 2, name: "Ilan", distance: "1.3 km", x: 68, y: 24 },
-    { id: 3, name: "Tara", distance: "2.1 km", x: 44, y: 68 },
-];
-
-const broadcasts = [
-    { id: 1, message: "Heading out for birdwatching at 6 AM, open to join.", time: "2 mins ago" },
-    { id: 2, message: "Anyone nearby for a short tea walk before sunrise?", time: "9 mins ago" },
-    { id: 3, message: "I found a tiny lane with the best evening light.", time: "18 mins ago" },
-];
-
-export default function ExplorePage() {
-    const [activeRoom] = useState("Spiti Valley Cafe");
-    const [draft, setDraft] = useState("");
-
-    const nearbyCount = useMemo(() => travelers.length, []);
-
-    return (
-        <div className="space-y-6">
-            <div className="relative overflow-hidden rounded-[2rem] border border-[#3E2723]/[0.08] bg-white/60 p-6 shadow-[0_24px_70px_rgba(30,20,10,0.06)] backdrop-blur-md sm:p-8">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                    <div>
-                        <p className="mb-3 font-mono text-xs uppercase tracking-[0.35em] text-[#C85A32]">Local Digital Cafe</p>
-                        <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#2E241B] sm:text-4xl">
-                            A geofenced room for spontaneous crossings and shared plans.
-                        </h1>
-                    </div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[#3E2723]/[0.08] bg-[#F4F1EA] px-4 py-2 text-sm text-[#3E2723]">
-                        <Radio size={14} />
-                        {activeRoom}
-                    </div>
+const MiniMap = dynamic(
+    () => import("@/src/features/explore/components/MiniRadar").then((mod) => mod.Radar),
+    {
+        ssr: false,
+        loading: () => (
+            <div className="h-48 w-full rounded-xl bg-[#F4F1EA] flex items-center justify-center border border-[#2C3E2D]/10">
+                <div className="text-center text-[#3E2723]/50">
+                    <p className="font-serif text-sm">Locating nearby travelers…</p>
                 </div>
             </div>
+        ),
+    },
+);
 
-            <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-                <div className="overflow-hidden rounded-[2rem] border border-[#3E2723]/[0.08] bg-[#F4F1EA] p-4 shadow-[0_24px_80px_rgba(30,20,10,0.08)]">
-                    <div className="mb-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-sm uppercase tracking-[0.25em] text-[#C85A32]">Proximity radar</p>
-                            <h2 className="mt-1 text-xl font-semibold text-[#1A261B]">Nearby travelers</h2>
+export default function ExplorePage() {
+    const [activeChat, setActiveChat] = useState<ChatTarget>({ type: "general", id: cafeRoom.id });
+    const [messages, setMessages] = useState<Record<string, ChatMessage[]>>(initialMessages);
+    const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+    const [isMobileChatOpen, setIsMobileChatOpen] = useState(false);
+    const handleSendMessage = (text: string) => {
+        const newMessage: ChatMessage = {
+            id: `msg-${Date.now()}`,
+            chatId: activeChat.id,
+            senderId: "current-user",
+            senderName: "You",
+            text,
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            isMine: true,
+        };
+
+        setMessages((prev) => ({
+            ...prev,
+            [activeChat.id]: [...(prev[activeChat.id] ?? []), newMessage],
+        }));
+    };
+
+    const handleSelectChat = (chat: ChatTarget) => {
+        setActiveChat(chat);
+        if (typeof window !== "undefined" && window.innerWidth < 1024) {
+            setIsMobileSidebarOpen(false);
+            setIsMobileChatOpen(true);
+        }
+    };
+
+    const handleBack = () => {
+        setIsMobileChatOpen(false);
+        setIsMobileSidebarOpen(true);
+    };
+
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+        checkMobile();
+        window.addEventListener("resize", checkMobile);
+        return () => window.removeEventListener("resize", checkMobile);
+    }, []);
+
+    const showSidebar = isMobile ? isMobileSidebarOpen : true;
+    const showChat = isMobile ? isMobileChatOpen : true;
+
+    return (
+        <div className="h-[calc(100vh-80px)] overflow-hidden bg-[#F4F1EA] p-4 lg:p-6 rounded-2xl lg:rounded-3xl">
+            {/* Mobile: Sidebar */}
+            {isMobile && showSidebar && (
+                <div className="fixed inset-0 z-40 lg:hidden flex flex-col bg-white/95 backdrop-blur-sm">
+                    <div className="flex items-center justify-between h-14 px-4 border-b border-[#2C3E2D]/10 bg-white/80 backdrop-blur-sm">
+                        <button onClick={() => setIsMobileSidebarOpen(false)} className="p-2 rounded-lg hover:bg-[#F4F1EA] transition-colors" aria-label="Close">
+                            <X size={20} className="text-[#2E241B]" />
+                        </button>
+                        <div className="flex-1 flex items-center justify-center">
+                            <p className="font-semibold text-sm text-[#2E241B]">Nearby Travelers</p>
                         </div>
-                        <div className="rounded-full bg-white/70 px-3 py-2 text-sm text-[#2C3E2D]">{nearbyCount} in range</div>
+                        <div className="w-10" />
                     </div>
-
-                    <div className="relative h-[420px] overflow-hidden rounded-[1.5rem] border border-[#3E2723]/[0.08] bg-[radial-gradient(circle,_rgba(200,90,50,0.1),_transparent_60%)]">
-                        <div className="absolute inset-0 bg-[linear-gradient(120deg,_rgba(255,255,255,0.65),_transparent)]" />
-                        <div className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C85A32]/15" />
-                        <div className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C85A32]/15" />
-                        <div className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C85A32]/20" />
-
-                        {travelers.map((traveler) => (
-                            <motion.div
-                                key={traveler.id}
-                                initial={{ scale: 0.9, opacity: 0 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={{ delay: traveler.id * 0.08 }}
-                                className="absolute"
-                                style={{ left: `${traveler.x}%`, top: `${traveler.y}%` }}
-                            >
-                                <div className="flex items-center gap-2 rounded-full border border-[#2C3E2D]/15 bg-white/80 px-3 py-2 shadow-sm backdrop-blur-sm">
-                                    <MapPin size={14} className="text-[#2C3E2D]" />
-                                    <div>
-                                        <p className="text-sm font-semibold text-[#1A261B]">{traveler.name}</p>
-                                        <p className="text-xs text-[#1A261B]/70">{traveler.distance}</p>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        ))}
+                    <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+                        <TravelerList
+                            travelers={exploreTravelers}
+                            activeChat={activeChat}
+                            onSelectChat={handleSelectChat}
+                            messages={messages}
+                            cafeId={cafeRoom.id}
+                            cafeName={cafeRoom.name}
+                            travelerCount={cafeRoom.travelersNearby}
+                        />
                     </div>
                 </div>
+            )}
 
-                <div className="rounded-[2rem] border border-[#3E2723]/[0.08] bg-white/70 p-4 shadow-[0_24px_80px_rgba(30,20,10,0.08)] backdrop-blur-md">
-                    <div className="mb-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-sm uppercase tracking-[0.25em] text-[#C85A32]">Ephemeral feed</p>
-                            <h2 className="mt-1 text-xl font-semibold text-[#1A261B]">Live meetups</h2>
+            {/* Mobile: Chat */}
+            {isMobile && showChat && activeChat && (
+                <div className="fixed inset-0 z-50 lg:hidden flex flex-col bg-white/95 backdrop-blur-sm">
+<ChatPanel
+    activeChat={activeChat}
+    travelers={exploreTravelers}
+    allMessages={messages}
+    cafeName={cafeRoom.name}
+    onSendMessage={handleSendMessage}
+    isMobile={true}
+    onBack={handleBack}
+                    />
+                </div>
+            )}
+
+            {/* Desktop: Full App Layout */}
+            <div className="hidden lg:flex h-full overflow-hidden gap-6">
+                {/* SIDEBAR */}
+                <aside className={cn(
+                    "flex flex-col w-full max-w-md flex-shrink-0 border border-[#2C3E2D]/10 bg-white/60 shadow-[0_24px_60px_rgba(30,20,10,0.08)] rounded-[2rem]",
+                    "h-full overflow-hidden isolate"
+                )}>
+                    <div className="flex flex-col h-full p-4">
+                        <CafeHeader
+                            cafeName={cafeRoom.name}
+                            location={cafeRoom.location}
+                            travelerCount={cafeRoom.travelersNearby}
+                            activeRoom={cafeRoom.name}
+                        />
+
+                        <div className="relative h-48 flex-shrink-0 rounded-xl overflow-hidden border border-[#2C3E2D]/10 bg-[#F4F1EA]">
+<MiniMap
+    travelers={exploreTravelers}
+    activeTravelerId={activeChat.type === "traveler" ? activeChat.id : null}
+    onTravelerClick={(id) => handleSelectChat({ type: "traveler", id })}
+/>
                         </div>
-                        <div className="rounded-full bg-[#F4F1EA] px-3 py-2 text-sm text-[#2C3E2D]">Now open</div>
-                    </div>
 
-                    <div className="space-y-3">
-                        {broadcasts.map((broadcast) => (
-                            <motion.div
-                                key={broadcast.id}
-                                initial={{ opacity: 0, y: 12 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="rounded-[1.25rem] border border-[#2C3E2D]/10 bg-[#F4F1EA] p-4"
-                            >
-                                <div className="flex items-center gap-2 text-sm text-[#2C3E2D]">
-                                    <Compass size={14} />
-                                    <span>{broadcast.time}</span>
-                                </div>
-                                <p className="mt-2 text-sm leading-7 text-[#1A261B]/80">{broadcast.message}</p>
-                            </motion.div>
-                        ))}
-                    </div>
-
-                    <div className="mt-6 rounded-[1.5rem] border border-[#2C3E2D]/10 bg-[#F4F1EA] p-4">
-                        <label className="text-sm uppercase tracking-[0.25em] text-[#C85A32]">Send a note</label>
-                        <div className="mt-3 flex items-center gap-2">
-                            <input
-                                value={draft}
-                                onChange={(event) => setDraft(event.target.value)}
-                                className="flex-1 rounded-full border border-[#2C3E2D]/15 bg-white/70 px-4 py-3 text-sm outline-none"
-                                placeholder="Share a meetup invitation"
+                        <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+                            <TravelerList
+                                travelers={exploreTravelers}
+                                activeChat={activeChat}
+                                onSelectChat={handleSelectChat}
+                                messages={messages}
+                                cafeId={cafeRoom.id}
+                                cafeName={cafeRoom.name}
+                                travelerCount={cafeRoom.travelersNearby}
                             />
-                            <button className="rounded-full bg-[#3E2723] p-3 text-[#F4F1EA] transition hover:bg-[#5D4037]">
-                                <SendHorizonal size={16} />
-                            </button>
                         </div>
                     </div>
+                </aside>
+
+                {/* CHAT PANEL */}
+                <div className="flex-1 flex flex-col min-w-0">
+<ChatPanel
+    activeChat={activeChat}
+    travelers={exploreTravelers}
+    allMessages={messages}
+    cafeName={cafeRoom.name}
+    onSendMessage={handleSendMessage}
+    isMobile={false}
+/>
                 </div>
             </div>
         </div>

@@ -49,7 +49,7 @@ export default function ExperiencesPage() {
                             </div>
                         </div>
 
-                        <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr]">
+                        <div className="grid gap-8 p-6 sm:p-8 md:grid-cols-1 lg:grid-cols-[1.2fr_0.8fr]">
                             <div>
                                 <div className="mb-4 flex flex-wrap gap-2">
                                     {chronicle.tags.map((tag) => (

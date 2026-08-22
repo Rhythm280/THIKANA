@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 :root {
   /* ── Mountain Cafe Palette ───────────────────────────── */
@@ -48,8 +49,8 @@ body {
 }
 
 /* ── Noise Texture Overlay ──────────────────────────────
-   Apply as a pseudo-element or standalone div.
-   Usage: <div class="noise-overlay" />              ───── */
+    Apply as a pseudo-element or standalone div.
+    Usage: <div class="noise-overlay" />              ───── */
 .noise-overlay {
   position: absolute;
   inset: 0;
@@ -78,6 +79,44 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(62, 39, 35, 0.35);
+}
+
+/* ── Thin Scrollbar Utility Classes ──────────────────── */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #C85A32/30 transparent;
+}
+
+.scrollbar-track-transparent {
+  scrollbar-track-color: transparent;
+}
+
+.scrollbar-thumb-terracotta {
+  scrollbar-color: #C85A32/30 transparent;
+}
+
+@supports (scrollbar-width: thin) {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #C85A32/30 transparent;
+  }
+}
+
+@supports not (scrollbar-width: thin) {
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #C85A32/30;
+    border-radius: 999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: #C85A32/50;
+  }
 }
 
 /* ── Leaflet Overrides ──────────────────────────────── */
@@ -132,6 +171,55 @@ body {
   z-index: 1000 !important;
 }
 
+/* Focus styles for keyboard accessibility */
+.leaflet-marker-icon:focus {
+  outline: 3px solid #C85A32;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.leaflet-marker-icon:focus-visible {
+  outline: 3px solid #C85A32;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Custom zoom controls for accessibility */
+.leaflet-control-zoom-custom {
+  border: 1px solid rgba(62, 39, 35, 0.15);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(30, 20, 10, 0.1);
+}
+
+.leaflet-control-zoom-custom a {
+  display: block;
+  width: 40px;
+  height: 40px;
+  background: #F4F1EA;
+  color: #3E2723;
+  text-align: center;
+  line-height: 40px;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.leaflet-control-zoom-custom a:hover {
+  background: #C85A32;
+  color: #F4F1EA;
+}
+
+.leaflet-control-zoom-custom a:first-child {
+  border-bottom: 1px solid rgba(62, 39, 35, 0.15);
+}
+
+.leaflet-control-zoom-custom a:focus {
+  outline: 3px solid #C85A32;
+  outline-offset: -3px;
+}
+
 /* ── Glow Pulse for FAB ─────────────────────────────── */
 @keyframes glow-pulse {
 
@@ -147,4 +235,70 @@ body {
 
 .fab-glow {
   animation: glow-pulse 2.5s ease-in-out infinite;
+}
+
+/* ── Reduced Motion ─────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .fab-glow {
+    animation: none;
+  }
+}
+
+/* ── High Contrast Mode Support ─────────────────────── */
+@media (prefers-contrast: high) {
+  :root {
+    --cafe-parchment: #FFFFFF;
+    --cafe-wood: #000000;
+    --cafe-forest: #004d00;
+    --cafe-terracotta: #b30000;
+    --cafe-golden: #cc8800;
+    --cafe-deep: #000000;
+  }
+}
+
+/* ── Better contrast for text on dark backgrounds ───── */
+.text-on-wood {
+  color: #F4F1EA;
+}
+
+.text-on-deep {
+  color: #F4F1EA;
+}
+
+.text-on-terracotta {
+  color: #F4F1EA;
+}
+
+/* Focus visible for better keyboard navigation */
+:focus-visible {
+  outline: 3px solid #C85A32;
+  outline-offset: 2px;
+}
+
+/* Skip link for keyboard users */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #C85A32;
+  color: #F4F1EA;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  z-index: 100;
+  transition: top 0.2s;
+}
+
+.skip-link:focus {
+  top: 1rem;
 }

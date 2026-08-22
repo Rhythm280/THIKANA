@@ -43,7 +43,7 @@ export default function ProfilePage() {
                 </div>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] items-start">
                 <div className="rounded-[2rem] border border-[#3E2723]/[0.08] bg-[#F4F1EA] p-6 shadow-[0_24px_80px_rgba(30,20,10,0.08)]">
                     <h3 className="font-serif text-xl font-semibold text-[#2E241B]">Shared memory cards</h3>
                     <div className="mt-4 space-y-4">
@@ -77,7 +77,7 @@ export default function ProfilePage() {
                     </div>
                 </div>
 
-                <div className="rounded-[2rem] border border-[#3E2723]/[0.08] bg-white/60 p-6 shadow-[0_24px_80px_rgba(30,20,10,0.08)] backdrop-blur-md">
+                <div className="lg:sticky lg:top-22 lg:max-h-[calc(100vh-120px)] rounded-[2rem] border border-[#3E2723]/[0.08] bg-white/60 p-6 shadow-[0_24px_80px_rgba(30,20,10,0.08)] backdrop-blur-md">
                     <h3 className="font-serif text-xl font-semibold text-[#2E241B]">Guestbook entries</h3>
                     <div className="mt-5 space-y-4">
                         {[

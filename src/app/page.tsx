@@ -123,7 +123,7 @@ export default function HomePage() {
           muted
           playsInline
           preload="auto"
-          className="absolute inset-0 h-full w-full object-cover scale-[1.03]"
+          className="absolute inset-0 h-full w-full object-cover"
           src="/assets/musafir-door-opening.mp4"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/30 to-[#3E2723]" />
