@@ -14,7 +14,7 @@ export default function ProfilePage() {
                 <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[0.9fr_1.1fr] lg:p-10">
                     <div className="flex flex-col gap-6 rounded-[1.75rem] border border-[#3E2723]/[0.08] bg-[#F4F1EA] p-6">
                         <div className="flex items-center gap-4">
-                            <Image src={travelerProfile.avatar} alt={travelerProfile.name} width={72} height={72} className="rounded-full object-cover" style={{ width: 72, height: 72 }} />
+                            <Image src={travelerProfile.avatar || "/images/default-avatar.png"} alt={travelerProfile.name} width={72} height={72} className="rounded-full object-cover" style={{ width: 72, height: 72 }} />
                             <div>
                                 <p className="text-sm uppercase tracking-[0.3em] text-[#C85A32]">Crossing paths</p>
                                 <h1 className="font-serif text-2xl font-semibold text-[#2E241B]">{travelerProfile.name}</h1>

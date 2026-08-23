@@ -1,43 +1,4 @@
-export type PinCategory = "tip" | "warning" | "note";
-
-export interface Traveler {
-    id: string;
-    name: string;
-    role: string;
-    location: string;
-    avatar: string;
-    journeys: number;
-    places: number;
-    paths: number;
-}
-
-export interface Chronicle {
-    id: string;
-    title: string;
-    location: string;
-    coordinates: string;
-    excerpt: string;
-    content: string[];
-    author: Traveler;
-    readTime: string;
-    image: string;
-    tags: string[];
-    upvotes: number;
-    bookmarked: boolean;
-}
-
-export interface PromisePin {
-    id: string;
-    title: string;
-    category: PinCategory;
-    latitude: number;
-    longitude: number;
-    description: string;
-    location: string;
-    author: string;
-    createdAt: string;
-}
-
+import type { Traveler, Chronicle, PromisePin, PinCategory } from "@/src/types";
 
 export const travelerProfile: Traveler = {
     id: "traveler-1",
@@ -131,5 +92,3 @@ export const promisePins: PromisePin[] = [
         createdAt: "1 week ago",
     },
 ];
-
-

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, Heart, MapPin, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import type { Chronicle } from "@/src/data/musafir";
+import type { Chronicle } from "@/src/types";
 
 interface ChronicleFeedProps {
     chronicles: Chronicle[];
@@ -69,15 +69,15 @@ export function ChronicleFeed({ chronicles }: ChronicleFeedProps) {
                             </div>
 
                             <div className="rounded-[1.5rem] border border-[#3E2723]/[0.08] bg-[#F4F1EA] p-5">
-                                <div className="flex items-center gap-3">
-                                    <Image
-                                        src={chronicle.author.avatar}
-                                        alt={chronicle.author.name}
-                                        width={56}
-                                        height={56}
-                                        className="rounded-full object-cover"
-                                        style={{ width: 56, height: 56 }}
-                                    />
+<div className="flex items-center gap-3">
+                                <Image
+                                    src={chronicle.author.avatar || "/images/default-avatar.png"}
+                                    alt={chronicle.author.name}
+                                    width={56}
+                                    height={56}
+                                    className="rounded-full object-cover"
+                                    style={{ width: 56, height: 56 }}
+                                />
                                     <div>
                                         <p className="font-semibold text-[#1A261B]">{chronicle.author.name}</p>
                                         <p className="text-sm text-[#1A261B]/70">{chronicle.author.role}</p>

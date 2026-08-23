@@ -1,5 +1,5 @@
 import { apiClient } from "@/src/lib/api/client";
-import type { Chronicle } from "@/src/data/musafir";
+import type { Chronicle } from "@/src/types";
 
 interface PaginatedResponse<T> {
     data: T[];

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { Traveler } from "@/src/features/explore/types";
+import type { Traveler } from "@/src/types";
 
 interface RadarProps {
     travelers: Traveler[];
@@ -30,6 +30,9 @@ function RadarSweep({ isActive }: { isActive: boolean }) {
 
 function TravelerBlip({ traveler, isActive, maxRadius, onClick }: { traveler: Traveler; isActive: boolean; maxRadius: number; onClick: () => void }) {
     // Better coordinate mapping - center around Kaza, Spiti Valley area
+    if (!traveler.coordinates) {
+        return null;
+    }
     const dx = (traveler.coordinates.longitude - 78.03) * 3000;
     const dy = (traveler.coordinates.latitude - 32.25) * 3500;
     const distance = Math.sqrt(dx * dx + dy * dy);

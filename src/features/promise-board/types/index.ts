@@ -1,4 +1,4 @@
-import type { PromisePin, PinCategory } from "@/src/data/musafir";
+import type { PromisePin, PinCategory } from "@/src/types";
 
 export type { PromisePin, PinCategory };
 
