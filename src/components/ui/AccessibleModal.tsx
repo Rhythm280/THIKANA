@@ -210,7 +210,7 @@ interface ModalFooterProps {
 
 export function ModalFooter({ children, className }: ModalFooterProps) {
     return (
-        <div className={cn("relative z-10 px-7 sm:px-8 pt-4 border-t border-[#3E2723]/[0.08]", className)}>
+        <div className={cn("relative z-10 p-6 sm:p-8 border-t border-[#3E2723]/[0.08]", className)}>
             {children}
         </div>
     );

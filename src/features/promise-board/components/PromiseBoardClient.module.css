@@ -1,0 +1,110 @@
+.promiseBoard {
+  display: flex;
+  height: calc(100vh - 73px);
+  height: calc(100dvh - 73px);
+  width: 100%;
+  overflow: hidden;
+}
+
+.mapWrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.sidebarWrapper {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  width: 100%;
+  pointer-events: none;
+}
+
+.sidebar {
+  pointer-events: auto;
+  margin-left: auto;
+  display: flex;
+  width: 100%;
+  max-width: 28rem;
+  flex-direction: column;
+  gap: 0;
+  padding: 1rem 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .sidebar {
+    padding: 1.25rem 1.25rem;
+  }
+}
+
+.sidebarHeader {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem 1.75rem 0 0;
+  border: 1px solid rgba(62, 39, 35, 0.08);
+  background-color: rgba(244, 241, 234, 0.9);
+  padding: 1.25rem 1.25rem;
+  box-shadow: 0 16px 60px rgba(30, 20, 10, 0.12);
+  backdrop-filter: blur(24px);
+}
+
+@media (min-width: 640px) {
+  .sidebarHeader {
+    padding: 1.5rem 1.5rem;
+  }
+}
+
+.sidebarContent {
+  flex: 1;
+  overflow-y: auto;
+  border-radius: 0 0 1.75rem 1.75rem;
+  border: 1px solid rgba(62, 39, 35, 0.08);
+  border-top: none;
+  background-color: rgba(244, 241, 234, 0.8);
+  padding: 0.75rem;
+  box-shadow: 0 16px 60px rgba(30, 20, 10, 0.12);
+  backdrop-filter: blur(24px);
+  max-height: calc(100dvh - 340px);
+}
+
+.fab {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 9999px;
+  background-color: #C85A32;
+  padding: 0.875rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #F4F1EA;
+  transition: transform 0.2s;
+}
+
+@media (min-width: 640px) {
+  .fab {
+    bottom: 2rem;
+    right: 2rem;
+    padding: 1rem 1.5rem;
+  }
+}
+
+.fab:hover {
+  transform: scale(1.05);
+}
+
+.pinDetailModal {
+  /* Modal styles handled by AccessibleModal */
+}
+
+/* Mobile: hide sidebar completely */
+@media (max-width: 1023px) {
+  .sidebarWrapper {
+    display: none;
+  }
+}
