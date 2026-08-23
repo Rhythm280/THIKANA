@@ -87,3 +87,12 @@ export interface ChatMessage {
     timestamp: string;
     isMine: boolean;
 }
+
+export interface GuestbookEntry {
+    id: string;
+    name: string;
+    avatar: string;
+    location: string;
+    date: string;
+    message: string;
+}

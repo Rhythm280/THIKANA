@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { promisePins } from "@/src/data/musafir";
-import type { PromisePin, PinCategory } from "@/src/features/promise-board/types";
+import { promiseService } from "@/src/lib/services";
+import type { PromisePin, PinCategory } from "@/src/types";
 import { geocodeLocation, getFallbackCoordinates, GeocoderError } from "@/src/features/promise-board/services/geocoder";
 
 type Filter = "all" | PinCategory;
@@ -14,11 +14,15 @@ interface CreatePinDraft {
     description: string;
 }
 
-export function usePromiseBoard() {
+interface UsePromiseBoardProps {
+    initialPins: PromisePin[];
+}
+
+export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
     const [filter, setFilter] = useState<Filter>("all");
     const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
     const [showForm, setShowForm] = useState(false);
-    const [pins, setPins] = useState<PromisePin[]>(promisePins);
+    const [pins, setPins] = useState<PromisePin[]>(initialPins);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [geocodeError, setGeocodeError] = useState<string | null>(null);
 
@@ -41,7 +45,8 @@ export function usePromiseBoard() {
         setDraftState((prev) => ({ ...prev, [field]: value }));
     }, []);
 
-    const handleRemovePin = useCallback((pinId: string) => {
+    const handleRemovePin = useCallback(async (pinId: string) => {
+        await promiseService.deletePin(pinId);
         setPins((current) => current.filter((pin) => pin.id !== pinId));
         if (selectedPinId === pinId) setSelectedPinId(null);
     }, [selectedPinId]);
@@ -69,6 +74,7 @@ export function usePromiseBoard() {
                 createdAt: "Just now",
             };
 
+            await promiseService.createPin(newPin);
             setPins((current) => [newPin, ...current]);
             setSelectedPinId(newPin.id);
             setDraftState({ title: "", location: "", category: "tip", description: "" });
@@ -91,6 +97,7 @@ export function usePromiseBoard() {
                 author: "You",
                 createdAt: "Just now",
             };
+            await promiseService.createPin(newPin);
             setPins((current) => [newPin, ...current]);
             setSelectedPinId(newPin.id);
             setDraftState({ title: "", location: "", category: "tip", description: "" });

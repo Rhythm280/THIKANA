@@ -2,7 +2,7 @@ import { ArrowRight, Compass, Globe, MapPinned, Mountain, Quote, Sparkles, Users
 import Link from "next/link";
 import Image from "next/image";
 import { SiteShell } from "@/src/components/site-shell";
-import { chronicles, travelerProfile } from "@/src/data/musafir";
+import { experienceService, userService } from "@/src/lib/services";
 import { HeroClient } from "@/src/app/components/HeroClient";
 
 /* ── stat counter ──────────────────────────────────────────────── */
@@ -65,7 +65,19 @@ const testimonials = [
 
 /* ── page ──────────────────────────────────────────────────────── */
 
-export default function Home() {
+async function getFeaturedChronicle() {
+    return experienceService.getFeaturedExperience();
+}
+
+async function getCurrentUser() {
+    return userService.getCurrentUserProfile();
+}
+
+export default async function Home() {
+    const featuredChronicle = await experienceService.getFeaturedExperience();
+    const fallbackUser = await userService.getCurrentUserProfile();
+    const author = featuredChronicle?.author ?? fallbackUser;
+    const chronicle = featuredChronicle;
     return (
         <SiteShell fullBleed>
             <HeroClient />
@@ -171,22 +183,22 @@ export default function Home() {
                         {/* image side */}
                         <div className="relative h-72 overflow-hidden sm:h-80 lg:h-auto lg:min-h-[480px]">
                             <Image
-                                src={chronicles[0].image}
-                                alt={chronicles[0].title}
+                                src={chronicle?.image || ""}
+                                alt={chronicle?.title || ""}
                                 fill
                                 className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                                 sizes="(max-width: 1024px) 100vw, 50vw"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#3E2723]/60 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#4A3225]/80" />
                             <div className="absolute left-5 top-5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] uppercase tracking-[0.3em] text-white backdrop-blur-sm">
-                                {chronicles[0].location}
+                                {chronicle?.location}
                             </div>
                         </div>
 
                         {/* content side */}
                         <div className="flex flex-col justify-center p-8 sm:p-10 lg:p-14">
                             <div className="mb-5 flex flex-wrap gap-2">
-                                {chronicles[0].tags.map((tag) => (
+                                {chronicle?.tags.map((tag) => (
                                     <span
                                         key={tag}
                                         className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-[#F4F1EA]/70"
@@ -197,26 +209,26 @@ export default function Home() {
                             </div>
 
                             <h3 className="font-serif text-3xl leading-tight text-[#F4F1EA] sm:text-4xl">
-                                {chronicles[0].title}
+                                {chronicle?.title}
                             </h3>
                             <p className="mt-5 text-base leading-8 text-[#F4F1EA]/60">
-                                {chronicles[0].excerpt}
+                                {chronicle?.excerpt}
                             </p>
 
                             <div className="mt-6 flex items-center gap-4 border-t border-white/[0.06] pt-6 text-sm text-[#F4F1EA]/50">
                                 <div className="flex items-center gap-2">
                                     <Image
-                                        src={travelerProfile.avatar || "/images/default-avatar.png"}
-                                        alt={travelerProfile.name}
+                                        src={author.avatar || "/images/default-avatar.png"}
+                                        alt={author.name}
                                         width={32}
                                         height={32}
                                         className="rounded-full object-cover"
                                         style={{ width: 32, height: 32 }}
                                     />
-                                    <span className="text-[#F4F1EA]/80">{travelerProfile.name}</span>
+                                    <span className="text-[#F4F1EA]/80">{author.name}</span>
                                 </div>
                                 <span>·</span>
-                                <span>{chronicles[0].readTime}</span>
+                                <span>{chronicle?.readTime}</span>
                             </div>
 
                             <Link

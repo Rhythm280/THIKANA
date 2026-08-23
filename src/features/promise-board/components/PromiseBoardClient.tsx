@@ -10,13 +10,18 @@ import { PromisePinList } from "@/src/features/promise-board/components/PromiseP
 import { PromisePinDetail } from "@/src/features/promise-board/components/PromisePinDetail";
 import { PromiseForm } from "@/src/features/promise-board/components/PromiseForm";
 import styles from "./PromiseBoardClient.module.css";
+import type { PromisePin } from "@/src/types";
 
 const MapWrapper = dynamic(
     () => import("@/src/features/promise-board/components/MapComponent").then((mod) => mod.MapComponent),
     { ssr: false, loading: () => <div className="flex h-full items-center justify-center bg-[#e8ddd0] text-sm text-[#3E2723]/50">Loading map…</div> },
 );
 
-export function PromiseBoardClient() {
+interface PromiseBoardClientProps {
+    initialPins: PromisePin[];
+}
+
+export function PromiseBoardClient({ initialPins }: PromiseBoardClientProps) {
     const {
         filter,
         setFilter,
@@ -32,7 +37,7 @@ export function PromiseBoardClient() {
         setShowForm,
         handleSubmit,
         handleRemovePin,
-    } = usePromiseBoard();
+    } = usePromiseBoard({ initialPins });
 
     const [isMobile, setIsMobile] = useState(false);
 

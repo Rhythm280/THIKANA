@@ -1,7 +1,12 @@
-import { chronicles } from "@/src/data/musafir";
+import { experienceService } from "@/src/lib/services";
 import { ChronicleFeed } from "./ChronicleFeed";
 
-export default function ExperiencesPage() {
+async function getChronicles() {
+    return experienceService.getAllExperiences();
+}
+
+export default async function ExperiencesPage() {
+    const chronicles = await getChronicles();
     return (
         <div className="space-y-8">
             <div className="relative overflow-hidden rounded-[2rem] border border-[#3E2723]/[0.08] bg-white/60 p-6 shadow-[0_24px_70px_rgba(30,20,10,0.06)] backdrop-blur-md sm:p-8">
@@ -13,7 +18,7 @@ export default function ExperiencesPage() {
                         </h1>
                     </div>
                     <div className="rounded-full border border-[#3E2723]/[0.08] bg-[#F4F1EA] px-4 py-2 text-sm text-[#3E2723]">
-                        2 featured journals
+                        {chronicles.length} featured journals
                     </div>
                 </div>
             </div>
