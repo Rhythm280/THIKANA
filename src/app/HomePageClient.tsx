@@ -141,7 +141,7 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 20, letterSpacing: "0.15em" }}
             animate={{ opacity: 1, y: 0, letterSpacing: "0.4em" }}
             transition={{ duration: 1.4, ease: [0.25, 0.1, 0.25, 1], delay: 0.4 }}
-            className="text-center font-serif text-6xl font-semibold text-[#F4F1EA] sm:text-7xl md:text-8xl lg:text-[8.5rem]"
+            className="text-center font-serif text-6xl font-semibold text-[#F4F1EA] sm:text-7xl md:text-8xl lg:text-[8.5rem] max-sm:![letter-spacing:0.04em]"
           >
             THIKANA
           </motion.h1>
