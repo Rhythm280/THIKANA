@@ -1,9 +1,5 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
-
-interface RequestOptions extends RequestInit {
-    params?: Record<string, string>;
-    timeout?: number;
-}
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+const API_V1_PREFIX = "/api/v1";
 
 class ApiError extends Error {
     constructor(
@@ -14,6 +10,19 @@ class ApiError extends Error {
         super(message);
         this.name = "ApiError";
     }
+}
+
+export function apiV1Path(path: string): string {
+    if (!API_ORIGIN) {
+        throw new ApiError("NEXT_PUBLIC_API_URL is not configured", 0, "CONFIGURATION_ERROR");
+    }
+    const normalized = path.startsWith("/") ? path : `/${path}`;
+    return `${API_ORIGIN}${API_V1_PREFIX}${normalized}`;
+}
+
+interface RequestOptions extends RequestInit {
+    params?: Record<string, string>;
+    timeout?: number;
 }
 
 async function fetchWithTimeout(
@@ -32,7 +41,7 @@ async function fetchWithTimeout(
     const timeoutId = setTimeout(() => controller.abort(), timeout);
 
     try {
-        const response = await fetch(`${API_BASE_URL}${fullUrl}`, {
+        const response = await fetch(apiV1Path(fullUrl), {
             ...fetchOptions,
             signal: controller.signal,
             headers: {
@@ -58,8 +67,9 @@ async function handleResponse<T>(response: Response): Promise<T> {
 
         try {
             const errorData = await response.json();
-            message = errorData.message ?? message;
-            code = errorData.code;
+            const envelope = errorData?.error ?? errorData;
+            message = envelope?.message ?? message;
+            code = envelope?.code;
         } catch {
             // Ignore JSON parse errors
         }

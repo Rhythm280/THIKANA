@@ -22,5 +22,3 @@ export class MockExperienceRepository implements ExperienceRepository {
         return chronicles[0] ?? null;
     }
 }
-
-export const experienceRepository = new MockExperienceRepository();

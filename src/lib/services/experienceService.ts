@@ -1,5 +1,7 @@
-import { experienceRepository } from "@/src/lib/repositories/experienceRepository";
+import { createExperienceRepository } from "@/src/lib/repositories/createExperienceRepository";
 import type { Chronicle } from "@/src/types";
+
+const experienceRepository = createExperienceRepository();
 
 export interface ExperienceService {
     getAllExperiences(): Promise<Chronicle[]>;
