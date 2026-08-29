@@ -32,6 +32,20 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...but the checked-in templates carry placeholders only, never a real value.
+# The pattern has no slash, so it re-includes backend/.env.example too.
+!.env.example
+
+# python / backend
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+backend/uploads/
 
 # vercel
 .vercel

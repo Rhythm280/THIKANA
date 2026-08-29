@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Backend Python virtualenv — not part of the frontend lint surface.
+    "backend/.venv/**",
   ]),
 ]);
 
