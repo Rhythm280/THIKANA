@@ -65,10 +65,19 @@ export function TopbarClient({ className, links = defaultLinks, brandLabel = "TH
                     </NavigationMenuList>
                 </NavigationMenu>
 
-                <div className="flex items-center gap-3">
-                    <div className="hidden rounded-full border border-[#3E2723]/[0.08] bg-white/50 px-3 py-1 text-xs uppercase tracking-[0.25em] text-[#3E2723]/60 backdrop-blur-sm sm:block">
-                        Wanderer
-                    </div>
+                <div className="flex items-center gap-2 sm:gap-3">
+                    <Link
+                        href="/login"
+                        className="hidden rounded-full border border-[#3E2723]/[0.08] bg-white/50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#3E2723]/75 backdrop-blur-sm transition hover:border-[#C85A32]/25 hover:text-[#C85A32] sm:inline-flex sm:min-h-[2.75rem] sm:items-center"
+                    >
+                        Log in
+                    </Link>
+                    <Link
+                        href="/register"
+                        className="hidden rounded-full border border-[#C85A32]/20 bg-[#C85A32]/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#C85A32] backdrop-blur-sm transition hover:bg-[#C85A32]/15 md:inline-flex md:min-h-[2.75rem] md:items-center"
+                    >
+                        Join
+                    </Link>
                     <button
                         type="button"
                         onClick={open}

@@ -62,6 +62,22 @@ export function MobileNav({ links, className }: MobileNavProps) {
                                         <ArrowRight size={14} className="text-[#C85A32]" />
                                     </Link>
                                 ))}
+                                <Link
+                                    href="/login"
+                                    onClick={close}
+                                    className="flex items-center justify-between rounded-2xl border border-[#2C3E2D]/10 bg-white/70 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#1A261B]"
+                                >
+                                    Log in
+                                    <ArrowRight size={14} className="text-[#C85A32]" />
+                                </Link>
+                                <Link
+                                    href="/register"
+                                    onClick={close}
+                                    className="flex items-center justify-between rounded-2xl border border-[#C85A32]/20 bg-[#C85A32]/10 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#C85A32]"
+                                >
+                                    Join THIKANA
+                                    <ArrowRight size={14} className="text-[#C85A32]" />
+                                </Link>
                             </nav>
                         </div>
 

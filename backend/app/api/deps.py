@@ -25,6 +25,7 @@ from app.core.database import get_async_session
 from app.core.exceptions import UnauthorizedError, ValidationError
 from app.core.geo import BoundingBox, parse_bounds
 from app.core.security import decode_token
+from app.core.supabase_jwt import verify_supabase_access_token
 from app.repositories import (
     ExperienceRepository,
     GeocodeRepository,
@@ -81,6 +82,29 @@ def _bearer_token(authorization: Optional[str]) -> Optional[str]:
     if scheme.lower() != "bearer" or not token.strip():
         return None
     return token.strip()
+
+
+async def optional_supabase_user(
+    authorization: Annotated[Optional[str], Header()] = None,
+) -> Optional[UUID]:
+    """Resolve the caller from a Supabase access token when present."""
+    token = _bearer_token(authorization)
+    if token is None:
+        return None
+
+    token_data = await verify_supabase_access_token(token)
+    return token_data.user_id if token_data is not None else None
+
+
+async def require_supabase_user(
+    user_id: Annotated[Optional[UUID], Depends(optional_supabase_user)],
+) -> UUID:
+    if user_id is None:
+        raise UnauthorizedError("A valid Supabase access token is required.")
+    return user_id
+
+
+CurrentSupabaseUser = Annotated[UUID, Depends(require_supabase_user)]
 
 
 async def optional_current_user(
@@ -251,6 +275,7 @@ GeocodeServiceDep = Annotated[GeocodeService, Depends(get_geocode_service)]
 __all__ = [
     "DbSession",
     "CurrentUser",
+    "CurrentSupabaseUser",
     "OptionalUser",
     "Pagination",
     "PaginationParams",
@@ -264,4 +289,6 @@ __all__ = [
     "GeocodeServiceDep",
     "optional_current_user",
     "require_current_user",
+    "optional_supabase_user",
+    "require_supabase_user",
 ]

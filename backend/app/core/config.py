@@ -59,6 +59,13 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
 
+    # Supabase Auth — used to verify access tokens presented to FastAPI.
+    # SUPABASE_URL is the project URL (https://<ref>.supabase.co).
+    # SUPABASE_JWT_SECRET is optional; when set, HS256 verification is tried
+    # before JWKS. Never expose either value to browser code.
+    SUPABASE_URL: str = ""
+    SUPABASE_JWT_SECRET: str = ""
+
     # Auth boundary. Phase 4 defines the boundary; full login/registration flows
     # are Phase 5. DEV_AUTH_USER_ID lets local development resolve a current user
     # without a token — it is honoured ONLY when ENVIRONMENT == "development".
