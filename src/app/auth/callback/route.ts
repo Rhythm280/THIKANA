@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/src/lib/supabase/server";
 
-const SAFE_REDIRECTS = new Set(["/", "/profile", "/login", "/register"]);
+const SAFE_REDIRECTS = new Set(["/", "/connect", "/login", "/register"]);
 
 function resolveRedirectPath(next: string | null): string {
     if (!next || !next.startsWith("/") || next.startsWith("//")) {

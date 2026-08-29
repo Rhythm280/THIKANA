@@ -370,7 +370,7 @@ export default async function Home() {
                             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                         </Link>
                         <Link
-                            href="/profile"
+                            href="/connect"
                             className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-8 py-4 text-sm font-medium uppercase tracking-[0.25em] text-[#F4F1EA]/80 transition-all duration-300 hover:border-white/20 hover:bg-white/10"
                         >
                             Your Profile

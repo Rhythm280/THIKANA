@@ -3,26 +3,22 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cn } from "@/src/lib/utils";
+import { AccountMenu } from "@/src/components/layout/AccountMenu";
 import { useMobileNav } from "@/src/components/layout/MobileNavContext";
+import { isNavLinkActive, type NavAuthState, type NavLink } from "@/src/components/layout/navConfig";
 
 export interface MobileNavProps {
-    links?: Array<{ href: string; label: string }>;
+    links: NavLink[];
+    navState: NavAuthState;
     className?: string;
 }
 
-export function MobileNav({ links, className }: MobileNavProps) {
+export function MobileNav({ links, navState, className }: MobileNavProps) {
     const { isOpen, close } = useMobileNav();
-
-    const defaultLinks = [
-        { href: "/", label: "Home" },
-        { href: "/experiences", label: "Experiences" },
-        { href: "/promise", label: "Promise" },
-        { href: "/explore", label: "Explore" },
-        { href: "/profile", label: "Connect" },
-    ];
-
-    const navLinks = links ?? defaultLinks;
+    const pathname = usePathname();
+    const showAuthActions = !navState.isAuthenticated;
 
     return (
         <AnimatePresence>
@@ -41,43 +37,68 @@ export function MobileNav({ links, className }: MobileNavProps) {
                         transition={{ type: "spring", stiffness: 180, damping: 24 }}
                         className="flex h-full w-72 max-w-[82vw] flex-col justify-between bg-[#F4F1EA] p-6 shadow-2xl"
                         onClick={(event) => event.stopPropagation()}
+                        aria-label="Mobile navigation"
                     >
                         <div>
                             <div className="mb-8 flex items-center justify-between">
                                 <span className="text-lg font-semibold uppercase tracking-[0.3em] text-[#2C3E2D]">Menu</span>
-                                <button type="button" onClick={close} className="rounded-full border border-[#2C3E2D]/15 p-2 text-[#2C3E2D]">
+                                <button
+                                    type="button"
+                                    onClick={close}
+                                    className="rounded-full border border-[#2C3E2D]/15 p-2 text-[#2C3E2D]"
+                                    aria-label="Close mobile navigation"
+                                >
                                     <X size={16} />
                                 </button>
                             </div>
 
-                            <nav className="flex flex-col gap-2">
-                                {navLinks.map((link) => (
-                                    <Link
-                                        key={link.href}
-                                        href={link.href}
-                                        onClick={close}
-                                        className="flex items-center justify-between rounded-2xl border border-[#2C3E2D]/10 bg-white/70 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#1A261B]"
-                                    >
-                                        {link.label}
-                                        <ArrowRight size={14} className="text-[#C85A32]" />
-                                    </Link>
-                                ))}
-                                <Link
-                                    href="/login"
-                                    onClick={close}
-                                    className="flex items-center justify-between rounded-2xl border border-[#2C3E2D]/10 bg-white/70 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#1A261B]"
-                                >
-                                    Log in
-                                    <ArrowRight size={14} className="text-[#C85A32]" />
-                                </Link>
-                                <Link
-                                    href="/register"
-                                    onClick={close}
-                                    className="flex items-center justify-between rounded-2xl border border-[#C85A32]/20 bg-[#C85A32]/10 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#C85A32]"
-                                >
-                                    Join THIKANA
-                                    <ArrowRight size={14} className="text-[#C85A32]" />
-                                </Link>
+                            <nav className="flex flex-col gap-2" aria-label="Primary">
+                                {links.map((link) => {
+                                    const isActive = isNavLinkActive(pathname, link);
+                                    return (
+                                        <Link
+                                            key={`${link.href}-${link.label}`}
+                                            href={link.href}
+                                            onClick={close}
+                                            aria-current={isActive ? "page" : undefined}
+                                            className={cn(
+                                                "flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em]",
+                                                isActive
+                                                    ? "border-[#C85A32]/25 bg-[#C85A32]/10 text-[#C85A32]"
+                                                    : "border-[#2C3E2D]/10 bg-white/70 text-[#1A261B]",
+                                            )}
+                                        >
+                                            {link.label}
+                                            <ArrowRight size={14} className="text-[#C85A32]" />
+                                        </Link>
+                                    );
+                                })}
+                                {showAuthActions ? (
+                                    <>
+                                        <Link
+                                            href="/login"
+                                            onClick={close}
+                                            className="flex items-center justify-between rounded-2xl border border-[#2C3E2D]/10 bg-white/70 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#1A261B]"
+                                        >
+                                            Log in
+                                            <ArrowRight size={14} className="text-[#C85A32]" />
+                                        </Link>
+                                        <Link
+                                            href="/register"
+                                            onClick={close}
+                                            className="flex items-center justify-between rounded-2xl border border-[#C85A32]/20 bg-[#C85A32]/10 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#C85A32]"
+                                        >
+                                            Join
+                                            <ArrowRight size={14} className="text-[#C85A32]" />
+                                        </Link>
+                                    </>
+                                ) : (
+                                    <AccountMenu
+                                        displayName={navState.displayName}
+                                        variant="stack"
+                                        onNavigate={close}
+                                    />
+                                )}
                             </nav>
                         </div>
 

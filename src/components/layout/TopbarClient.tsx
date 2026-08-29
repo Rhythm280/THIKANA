@@ -4,7 +4,9 @@ import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/src/lib/utils";
+import { AccountMenu } from "@/src/components/layout/AccountMenu";
 import { useMobileNav } from "@/src/components/layout/MobileNavContext";
+import { isNavLinkActive, type NavAuthState, type NavLink } from "@/src/components/layout/navConfig";
 import {
     NavigationMenu,
     NavigationMenuItem,
@@ -15,27 +17,23 @@ import {
 
 export interface TopbarClientProps {
     className?: string;
-    links?: Array<{ href: string; label: string }>;
+    links: NavLink[];
+    navState: NavAuthState;
     brandLabel?: string;
 }
 
-const defaultLinks = [
-    { href: "/", label: "Home" },
-    { href: "/experiences", label: "Experiences" },
-    { href: "/promise", label: "Promise Board" },
-    { href: "/explore", label: "Explore" },
-    { href: "/profile", label: "Connect" },
-];
-
-export function TopbarClient({ className, links = defaultLinks, brandLabel = "THIKANA" }: TopbarClientProps) {
+export function TopbarClient({ className, links, navState, brandLabel = "THIKANA" }: TopbarClientProps) {
     const pathname = usePathname();
     const { open } = useMobileNav();
+    const showAuthActions = !navState.isAuthenticated;
 
     return (
-        <header className={cn(
-            "sticky top-0 z-50 border-b border-[#3E2723]/[0.08] bg-[#F4F1EA]/85 shadow-[0_4px_24px_rgba(62,39,35,0.06)] backdrop-blur-xl",
-            className,
-        )}>
+        <header
+            className={cn(
+                "sticky top-0 z-50 border-b border-[#3E2723]/[0.08] bg-[#F4F1EA]/85 shadow-[0_4px_24px_rgba(62,39,35,0.06)] backdrop-blur-xl",
+                className,
+            )}
+        >
             <div className="absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-[#C85A32]/20 to-transparent" />
 
             <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
@@ -46,9 +44,9 @@ export function TopbarClient({ className, links = defaultLinks, brandLabel = "TH
                 <NavigationMenu className="hidden md:flex">
                     <NavigationMenuList>
                         {links.map((link) => {
-                            const isActive = pathname === link.href;
+                            const isActive = isNavLinkActive(pathname, link);
                             return (
-                                <NavigationMenuItem key={link.href}>
+                                <NavigationMenuItem key={`${link.href}-${link.label}`}>
                                     <NavigationMenuLink
                                         href={link.href}
                                         className={cn(
@@ -66,18 +64,24 @@ export function TopbarClient({ className, links = defaultLinks, brandLabel = "TH
                 </NavigationMenu>
 
                 <div className="flex items-center gap-2 sm:gap-3">
-                    <Link
-                        href="/login"
-                        className="hidden rounded-full border border-[#3E2723]/[0.08] bg-white/50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#3E2723]/75 backdrop-blur-sm transition hover:border-[#C85A32]/25 hover:text-[#C85A32] sm:inline-flex sm:min-h-[2.75rem] sm:items-center"
-                    >
-                        Log in
-                    </Link>
-                    <Link
-                        href="/register"
-                        className="hidden rounded-full border border-[#C85A32]/20 bg-[#C85A32]/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#C85A32] backdrop-blur-sm transition hover:bg-[#C85A32]/15 md:inline-flex md:min-h-[2.75rem] md:items-center"
-                    >
-                        Join
-                    </Link>
+                    {showAuthActions ? (
+                        <>
+                            <Link
+                                href="/login"
+                                className="hidden rounded-full border border-[#3E2723]/[0.08] bg-white/50 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#3E2723]/75 backdrop-blur-sm transition hover:border-[#C85A32]/25 hover:text-[#C85A32] sm:inline-flex sm:min-h-[2.75rem] sm:items-center"
+                            >
+                                Log in
+                            </Link>
+                            <Link
+                                href="/register"
+                                className="hidden rounded-full border border-[#C85A32]/20 bg-[#C85A32]/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#C85A32] backdrop-blur-sm transition hover:bg-[#C85A32]/15 md:inline-flex md:min-h-[2.75rem] md:items-center"
+                            >
+                                Join
+                            </Link>
+                        </>
+                    ) : (
+                        <AccountMenu displayName={navState.displayName} className="hidden md:block" />
+                    )}
                     <button
                         type="button"
                         onClick={open}
