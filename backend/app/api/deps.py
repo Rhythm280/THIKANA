@@ -84,16 +84,45 @@ def _bearer_token(authorization: Optional[str]) -> Optional[str]:
     return token.strip()
 
 
+async def optional_canonical_user(
+    authorization: Annotated[Optional[str], Header()] = None,
+) -> Optional[UUID]:
+    """Resolve the canonical user id from a verified Supabase access token.
+
+    Canonical production paths accept Supabase JWTs only. When no Bearer token
+    is present, development may fall back to ``DEV_AUTH_USER_ID`` for tests.
+    Legacy custom application JWTs are intentionally not accepted here.
+    """
+    token = _bearer_token(authorization)
+    if token is not None:
+        token_data = await verify_supabase_access_token(token)
+        return token_data.user_id if token_data is not None else None
+
+    if settings.is_development and settings.DEV_AUTH_USER_ID:
+        try:
+            return UUID(settings.DEV_AUTH_USER_ID)
+        except ValueError:
+            return None
+    return None
+
+
+async def require_canonical_user(
+    user_id: Annotated[Optional[UUID], Depends(optional_canonical_user)],
+) -> UUID:
+    if user_id is None:
+        raise UnauthorizedError("A valid Supabase access token is required.")
+    return user_id
+
+
+CanonicalUser = Annotated[UUID, Depends(require_canonical_user)]
+CurrentSupabaseUser = CanonicalUser
+
+
 async def optional_supabase_user(
     authorization: Annotated[Optional[str], Header()] = None,
 ) -> Optional[UUID]:
     """Resolve the caller from a Supabase access token when present."""
-    token = _bearer_token(authorization)
-    if token is None:
-        return None
-
-    token_data = await verify_supabase_access_token(token)
-    return token_data.user_id if token_data is not None else None
+    return await optional_canonical_user(authorization)
 
 
 async def require_supabase_user(
@@ -102,9 +131,6 @@ async def require_supabase_user(
     if user_id is None:
         raise UnauthorizedError("A valid Supabase access token is required.")
     return user_id
-
-
-CurrentSupabaseUser = Annotated[UUID, Depends(require_supabase_user)]
 
 
 async def optional_current_user(
@@ -274,6 +300,7 @@ GeocodeServiceDep = Annotated[GeocodeService, Depends(get_geocode_service)]
 
 __all__ = [
     "DbSession",
+    "CanonicalUser",
     "CurrentUser",
     "CurrentSupabaseUser",
     "OptionalUser",
@@ -289,6 +316,8 @@ __all__ = [
     "GeocodeServiceDep",
     "optional_current_user",
     "require_current_user",
+    "optional_canonical_user",
+    "require_canonical_user",
     "optional_supabase_user",
     "require_supabase_user",
 ]

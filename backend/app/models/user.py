@@ -23,7 +23,7 @@ class User(Base):
     )
     # index=False: the ix_users_email index is declared explicitly in __table_args__.
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
-    hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
+    hashed_password: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[str] = mapped_column(String(100), nullable=False, default="Traveler")
     location: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)

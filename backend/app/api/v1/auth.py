@@ -7,7 +7,7 @@ This module only verifies Supabase access tokens for API callers.
 from fastapi import APIRouter
 from sqlalchemy import text
 
-from app.api.deps import CurrentSupabaseUser, DbSession
+from app.api.deps import CanonicalUser, DbSession
 from app.core.exceptions import NotFoundError
 from app.schemas.auth_profile import AuthMeResponse
 
@@ -16,7 +16,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.get("/me", response_model=AuthMeResponse)
 async def get_current_auth_profile(
-    user_id: CurrentSupabaseUser,
+    user_id: CanonicalUser,
     session: DbSession,
 ) -> AuthMeResponse:
     result = await session.execute(

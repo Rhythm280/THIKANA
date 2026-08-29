@@ -1,3 +1,4 @@
+import { withAuthHeaders } from "@/src/lib/api/authHeaders";
 import { createPromiseRepository } from "@/src/lib/repositories/createPromiseRepository";
 import type {
     PromisePinQuery,
@@ -31,11 +32,13 @@ export class PromiseServiceImpl implements PromiseService {
         pin: Omit<PromisePin, "id" | "createdAt">,
         options?: PromiseWriteOptions,
     ): Promise<PromisePin> {
-        return promiseRepository.createPin(pin, options);
+        const authOptions = options?.authToken ? options : await withAuthHeaders(options);
+        return promiseRepository.createPin(pin, authOptions);
     }
 
     async deletePin(id: string, options?: PromiseWriteOptions): Promise<void> {
-        return promiseRepository.deletePin(id, options);
+        const authOptions = options?.authToken ? options : await withAuthHeaders(options);
+        return promiseRepository.deletePin(id, authOptions);
     }
 
     async getPinsByCategory(category: PinCategory, query?: PromisePinQuery): Promise<PromisePin[]> {

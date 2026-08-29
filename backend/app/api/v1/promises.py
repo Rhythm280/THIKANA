@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query, Response, status
 
 from app.api.deps import (
     BoundsParam,
-    CurrentUser,
+    CanonicalUser,
     OptionalUser,
     PaginationParams,
     PromiseServiceDep,
@@ -65,7 +65,7 @@ async def list_promises(
 async def create_promise(
     payload: PromiseCreateRequest,
     service: PromiseServiceDep,
-    current_user: CurrentUser,
+    current_user: CanonicalUser,
 ) -> PromiseResponse:
     """Coordinates are geocoded server-side from `location`."""
     return await service.create_pin(payload, author_id=current_user)
@@ -101,7 +101,7 @@ async def get_promise(
 async def delete_promise(
     promise_id: UUID,
     service: PromiseServiceDep,
-    current_user: CurrentUser,
+    current_user: CanonicalUser,
 ) -> Response:
     await service.delete_pin(promise_id, requester_id=current_user)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
