@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:mapper": "tsx --test src/lib/api/mappers/experienceMapper.test.ts"
+    "test:data": "tsx --test src/lib/api/mappers/experienceMapper.test.ts src/lib/api/mappers/promiseMapper.test.ts"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

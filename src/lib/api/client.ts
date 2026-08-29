@@ -23,6 +23,18 @@ export function apiV1Path(path: string): string {
 interface RequestOptions extends RequestInit {
     params?: Record<string, string>;
     timeout?: number;
+    authToken?: string;
+}
+
+function buildHeaders(options: RequestOptions): HeadersInit {
+    const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        ...(options.headers as Record<string, string> | undefined),
+    };
+    if (options.authToken) {
+        headers.Authorization = `Bearer ${options.authToken}`;
+    }
+    return headers;
 }
 
 async function fetchWithTimeout(
@@ -44,10 +56,7 @@ async function fetchWithTimeout(
         const response = await fetch(apiV1Path(fullUrl), {
             ...fetchOptions,
             signal: controller.signal,
-            headers: {
-                "Content-Type": "application/json",
-                ...fetchOptions.headers,
-            },
+            headers: buildHeaders(options),
         });
         return response;
     } catch (error) {

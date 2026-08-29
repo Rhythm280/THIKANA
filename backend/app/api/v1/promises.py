@@ -8,6 +8,7 @@ from fastapi import APIRouter, Query, Response, status
 from app.api.deps import (
     BoundsParam,
     CurrentUser,
+    OptionalUser,
     PaginationParams,
     PromiseServiceDep,
 )
@@ -28,12 +29,11 @@ router = APIRouter(tags=["promises"])
     summary="List promises, optionally filtered by category and map bounds",
     responses={
         status.HTTP_400_BAD_REQUEST: {"model": ApiErrorResponse},
-        status.HTTP_401_UNAUTHORIZED: {"model": ApiErrorResponse},
     },
 )
 async def list_promises(
     service: PromiseServiceDep,
-    current_user: CurrentUser,
+    current_user: OptionalUser,
     pagination: PaginationParams,
     bounds: BoundsParam,
     filter: Annotated[
@@ -76,14 +76,14 @@ async def create_promise(
     response_model=PromiseResponse,
     summary="Promise by id",
     responses={
-        status.HTTP_401_UNAUTHORIZED: {"model": ApiErrorResponse},
+        status.HTTP_400_BAD_REQUEST: {"model": ApiErrorResponse},
         status.HTTP_404_NOT_FOUND: {"model": ApiErrorResponse},
     },
 )
 async def get_promise(
     promise_id: UUID,
     service: PromiseServiceDep,
-    current_user: CurrentUser,
+    current_user: OptionalUser,
 ) -> PromiseResponse:
     return await service.get_pin_by_id(promise_id)
 

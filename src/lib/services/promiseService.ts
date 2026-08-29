@@ -1,33 +1,45 @@
-import { promiseRepository } from "@/src/lib/repositories/promiseRepository";
+import { createPromiseRepository } from "@/src/lib/repositories/createPromiseRepository";
+import type {
+    PromisePinQuery,
+    PromiseWriteOptions,
+} from "@/src/lib/repositories/promiseRepository";
 import type { PromisePin, PinCategory } from "@/src/types";
 
+const promiseRepository = createPromiseRepository();
+
 export interface PromiseService {
-    getAllPins(): Promise<PromisePin[]>;
+    getAllPins(query?: PromisePinQuery): Promise<PromisePin[]>;
     getPinById(id: string): Promise<PromisePin | null>;
-    createPin(pin: Omit<PromisePin, "id" | "createdAt">): Promise<PromisePin>;
-    deletePin(id: string): Promise<void>;
-    getPinsByCategory(category: PinCategory): Promise<PromisePin[]>;
+    createPin(
+        pin: Omit<PromisePin, "id" | "createdAt">,
+        options?: PromiseWriteOptions,
+    ): Promise<PromisePin>;
+    deletePin(id: string, options?: PromiseWriteOptions): Promise<void>;
+    getPinsByCategory(category: PinCategory, query?: PromisePinQuery): Promise<PromisePin[]>;
 }
 
 export class PromiseServiceImpl implements PromiseService {
-    async getAllPins(): Promise<PromisePin[]> {
-        return promiseRepository.getAllPins();
+    async getAllPins(query?: PromisePinQuery): Promise<PromisePin[]> {
+        return promiseRepository.getAllPins(query);
     }
 
     async getPinById(id: string): Promise<PromisePin | null> {
         return promiseRepository.getPinById(id);
     }
 
-    async createPin(pin: Omit<PromisePin, "id" | "createdAt">): Promise<PromisePin> {
-        return promiseRepository.createPin(pin);
+    async createPin(
+        pin: Omit<PromisePin, "id" | "createdAt">,
+        options?: PromiseWriteOptions,
+    ): Promise<PromisePin> {
+        return promiseRepository.createPin(pin, options);
     }
 
-    async deletePin(id: string): Promise<void> {
-        return promiseRepository.deletePin(id);
+    async deletePin(id: string, options?: PromiseWriteOptions): Promise<void> {
+        return promiseRepository.deletePin(id, options);
     }
 
-    async getPinsByCategory(category: PinCategory): Promise<PromisePin[]> {
-        return promiseRepository.getPinsByCategory(category);
+    async getPinsByCategory(category: PinCategory, query?: PromisePinQuery): Promise<PromisePin[]> {
+        return promiseRepository.getPinsByCategory(category, query);
     }
 }
 

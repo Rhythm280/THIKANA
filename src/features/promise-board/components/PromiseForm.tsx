@@ -10,6 +10,7 @@ interface PromiseFormProps {
     onClose: () => void;
     isSubmitting: boolean;
     geocodeError: string | null;
+    submitError?: string | null;
     draft: {
         title: string;
         location: string;
@@ -20,7 +21,7 @@ interface PromiseFormProps {
     onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
 }
 
-export function PromiseForm({ isOpen, onClose, isSubmitting, geocodeError, draft, onDraftChange, onSubmit }: PromiseFormProps) {
+export function PromiseForm({ isOpen, onClose, isSubmitting, geocodeError, submitError, draft, onDraftChange, onSubmit }: PromiseFormProps) {
     return (
         <AccessibleModal
             isOpen={isOpen}
@@ -118,6 +119,13 @@ export function PromiseForm({ isOpen, onClose, isSubmitting, geocodeError, draft
                             aria-required="true"
                         />
                     </div>
+
+                    {submitError ? (
+                        <p className="flex items-center gap-1.5 text-xs text-[#C85A32]" role="alert">
+                            <AlertCircle size={12} />
+                            {submitError}
+                        </p>
+                    ) : null}
                 </form>
             </ModalBody>
 

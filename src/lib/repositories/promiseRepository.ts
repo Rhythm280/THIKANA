@@ -1,15 +1,29 @@
+import type { MapBounds } from "@/src/lib/api/mappers/promiseMapper";
 import type { PromisePin, PinCategory } from "@/src/types";
 
+export interface PromisePinQuery {
+    bounds?: MapBounds;
+    category?: PinCategory | "all";
+    page?: number;
+}
+
+export interface PromiseWriteOptions {
+    authToken?: string;
+}
+
 export interface PromiseRepository {
-    getAllPins(): Promise<PromisePin[]>;
+    getAllPins(query?: PromisePinQuery): Promise<PromisePin[]>;
     getPinById(id: string): Promise<PromisePin | null>;
-    createPin(pin: Omit<PromisePin, "id" | "createdAt">): Promise<PromisePin>;
-    deletePin(id: string): Promise<void>;
-    getPinsByCategory(category: PinCategory): Promise<PromisePin[]>;
+    createPin(
+        pin: Omit<PromisePin, "id" | "createdAt">,
+        options?: PromiseWriteOptions,
+    ): Promise<PromisePin>;
+    deletePin(id: string, options?: PromiseWriteOptions): Promise<void>;
+    getPinsByCategory(category: PinCategory, query?: PromisePinQuery): Promise<PromisePin[]>;
 }
 
 export class MockPromiseRepository implements PromiseRepository {
-    async getAllPins(): Promise<PromisePin[]> {
+    async getAllPins(_query?: PromisePinQuery): Promise<PromisePin[]> {
         const { promisePins } = await import("@/src/data/musafir");
         return promisePins;
     }
@@ -28,15 +42,12 @@ export class MockPromiseRepository implements PromiseRepository {
         return newPin;
     }
 
-    async deletePin(id: string): Promise<void> {
-        // Mock - in real implementation would remove from data source
+    async deletePin(_id: string): Promise<void> {
         return;
     }
 
-    async getPinsByCategory(category: PinCategory): Promise<PromisePin[]> {
+    async getPinsByCategory(category: PinCategory, _query?: PromisePinQuery): Promise<PromisePin[]> {
         const { promisePins } = await import("@/src/data/musafir");
         return promisePins.filter((p) => p.category === category);
     }
 }
-
-export const promiseRepository = new MockPromiseRepository();

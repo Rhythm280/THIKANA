@@ -37,6 +37,8 @@ export function PromiseBoardClient({ initialPins }: PromiseBoardClientProps) {
         setShowForm,
         handleSubmit,
         handleRemovePin,
+        refreshPinsForBounds,
+        submitError,
     } = usePromiseBoard({ initialPins });
 
     const [isMobile, setIsMobile] = useState(false);
@@ -51,7 +53,12 @@ export function PromiseBoardClient({ initialPins }: PromiseBoardClientProps) {
     return (
         <div className={styles.promiseBoard}>
             <div className={styles.mapWrapper}>
-                <MapWrapper pins={visiblePins} selectedPinId={selectedPinId} onSelectPin={setSelectedPinId} />
+                <MapWrapper
+                    pins={visiblePins}
+                    selectedPinId={selectedPinId}
+                    onSelectPin={setSelectedPinId}
+                    onBoundsChange={refreshPinsForBounds}
+                />
             </div>
 
             {/* Desktop Sidebar */}
@@ -107,6 +114,7 @@ export function PromiseBoardClient({ initialPins }: PromiseBoardClientProps) {
                     onClose={() => setShowForm(false)}
                     isSubmitting={isSubmitting}
                     geocodeError={geocodeError}
+                    submitError={submitError}
                     draft={draft}
                     onDraftChange={setDraft}
                     onSubmit={handleSubmit}

@@ -2,8 +2,12 @@
 
 import { useState, useMemo, useCallback } from "react";
 import { promiseService } from "@/src/lib/services";
+import { GeocoderError, geocodeLocation } from "@/src/lib/services/geocodeService";
+import { isApiDataSource } from "@/src/lib/config/dataSource";
+import type { MapBounds } from "@/src/lib/api/mappers/promiseMapper";
+import { getFallbackCoordinates } from "@/src/features/promise-board/services/geocoder";
 import type { PromisePin, PinCategory } from "@/src/types";
-import { geocodeLocation, getFallbackCoordinates, GeocoderError } from "@/src/features/promise-board/services/geocoder";
+import { ApiError } from "@/src/lib/api/client";
 
 type Filter = "all" | PinCategory;
 
@@ -25,6 +29,8 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
     const [pins, setPins] = useState<PromisePin[]>(initialPins);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [geocodeError, setGeocodeError] = useState<string | null>(null);
+    const [submitError, setSubmitError] = useState<string | null>(null);
+    const apiMode = isApiDataSource();
 
     const [draft, setDraftState] = useState<CreatePinDraft>({
         title: "",
@@ -45,10 +51,30 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
         setDraftState((prev) => ({ ...prev, [field]: value }));
     }, []);
 
+    const refreshPinsForBounds = useCallback(async (bounds: MapBounds) => {
+        if (!apiMode) {
+            return;
+        }
+        try {
+            const nextPins = await promiseService.getAllPins({ bounds });
+            setPins(nextPins);
+        } catch {
+            // Keep the last successful pin set when bounds refresh fails.
+        }
+    }, [apiMode]);
+
     const handleRemovePin = useCallback(async (pinId: string) => {
-        await promiseService.deletePin(pinId);
-        setPins((current) => current.filter((pin) => pin.id !== pinId));
-        if (selectedPinId === pinId) setSelectedPinId(null);
+        try {
+            await promiseService.deletePin(pinId);
+            setPins((current) => current.filter((pin) => pin.id !== pinId));
+            if (selectedPinId === pinId) setSelectedPinId(null);
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 401) {
+                setSubmitError("Sign in is required to delete promises.");
+            } else {
+                setSubmitError("Unable to delete this promise right now.");
+            }
+        }
     }, [selectedPinId]);
 
     const handleSubmit = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
@@ -57,8 +83,26 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
 
         setIsSubmitting(true);
         setGeocodeError(null);
+        setSubmitError(null);
 
         try {
+            if (apiMode) {
+                const created = await promiseService.createPin({
+                    title: draft.title.trim(),
+                    category: draft.category,
+                    description: draft.description.trim(),
+                    location: draft.location.trim(),
+                    latitude: 0,
+                    longitude: 0,
+                    author: "",
+                });
+                setPins((current) => [created, ...current]);
+                setSelectedPinId(created.id);
+                setDraftState({ title: "", location: "", category: "tip", description: "" });
+                setShowForm(false);
+                return;
+            }
+
             const coords = await geocodeLocation(draft.location);
             const fallback = getFallbackCoordinates(pins.length);
 
@@ -74,38 +118,45 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
                 createdAt: "Just now",
             };
 
-            await promiseService.createPin(newPin);
-            setPins((current) => [newPin, ...current]);
-            setSelectedPinId(newPin.id);
+            const created = await promiseService.createPin(newPin);
+            setPins((current) => [created, ...current]);
+            setSelectedPinId(created.id);
             setDraftState({ title: "", location: "", category: "tip", description: "" });
             setShowForm(false);
         } catch (error) {
             if (error instanceof GeocoderError) {
                 setGeocodeError(error.message);
+            } else if (error instanceof ApiError && error.status === 401) {
+                setSubmitError("Sign in is required to leave a promise.");
+            } else if (error instanceof ApiError) {
+                setSubmitError(error.message);
             } else {
                 setGeocodeError("Failed to find location. Please try again.");
             }
-            const fallback = getFallbackCoordinates(pins.length);
-            const newPin: PromisePin = {
-                id: `pin-${Date.now()}`,
-                title: draft.title.trim(),
-                category: draft.category,
-                latitude: fallback.latitude,
-                longitude: fallback.longitude,
-                description: draft.description.trim(),
-                location: draft.location.trim(),
-                author: "You",
-                createdAt: "Just now",
-            };
-            await promiseService.createPin(newPin);
-            setPins((current) => [newPin, ...current]);
-            setSelectedPinId(newPin.id);
-            setDraftState({ title: "", location: "", category: "tip", description: "" });
-            setShowForm(false);
+
+            if (!apiMode) {
+                const fallback = getFallbackCoordinates(pins.length);
+                const newPin: PromisePin = {
+                    id: `pin-${Date.now()}`,
+                    title: draft.title.trim(),
+                    category: draft.category,
+                    latitude: fallback.latitude,
+                    longitude: fallback.longitude,
+                    description: draft.description.trim(),
+                    location: draft.location.trim(),
+                    author: "You",
+                    createdAt: "Just now",
+                };
+                const created = await promiseService.createPin(newPin);
+                setPins((current) => [created, ...current]);
+                setSelectedPinId(created.id);
+                setDraftState({ title: "", location: "", category: "tip", description: "" });
+                setShowForm(false);
+            }
         } finally {
             setIsSubmitting(false);
         }
-    }, [draft, pins.length]);
+    }, [apiMode, draft, pins.length]);
 
     return {
         pins,
@@ -117,11 +168,14 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
         selectedPin,
         isSubmitting,
         geocodeError,
+        submitError,
         draft,
         setDraft,
         showForm,
         setShowForm,
         handleSubmit,
         handleRemovePin,
+        refreshPinsForBounds,
+        apiMode,
     };
 }

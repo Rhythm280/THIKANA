@@ -1,12 +1,11 @@
 """Server-side geocoding endpoint.
 
-A 404 means "no match" — which is exactly how the existing frontend client
-(`src/lib/api/promises.ts`) turns the response into `null`.
+A 404 means "no match" — callers may treat the response as `null`.
 """
 
 from fastapi import APIRouter, status
 
-from app.api.deps import CurrentUser, GeocodeServiceDep
+from app.api.deps import GeocodeServiceDep, OptionalUser
 from app.schemas.common import ApiErrorResponse
 from app.schemas.geocode import GeocodeRequest, GeocodeResponse
 
@@ -18,7 +17,6 @@ router = APIRouter(tags=["geocode"])
     response_model=GeocodeResponse,
     summary="Resolve a location string to coordinates",
     responses={
-        status.HTTP_401_UNAUTHORIZED: {"model": ApiErrorResponse},
         status.HTTP_404_NOT_FOUND: {"model": ApiErrorResponse},
         status.HTTP_504_GATEWAY_TIMEOUT: {"model": ApiErrorResponse},
     },
@@ -26,6 +24,6 @@ router = APIRouter(tags=["geocode"])
 async def geocode(
     payload: GeocodeRequest,
     service: GeocodeServiceDep,
-    current_user: CurrentUser,
+    current_user: OptionalUser,
 ) -> GeocodeResponse:
     return await service.geocode_location(payload.location)

@@ -18,3 +18,9 @@ To populate the two demo chronicles for API integration testing:
 ```
 
 Idempotent and opt-in — never runs on startup.
+
+Promise board demo pins:
+
+```bash
+.venv/bin/python scripts/seed_development_promises.py
+```
