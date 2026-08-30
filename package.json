@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:data": "tsx --test src/lib/api/mappers/experienceMapper.test.ts src/lib/api/mappers/promiseMapper.test.ts src/features/auth/utils/auth.test.ts src/lib/api/authHeaders.test.ts src/components/layout/navConfig.test.ts"
+    "test:data": "tsx --test src/lib/api/mappers/experienceMapper.test.ts src/lib/api/mappers/promiseMapper.test.ts src/features/auth/utils/auth.test.ts src/lib/api/authHeaders.test.ts src/components/layout/navConfig.test.ts src/features/dashboard/server/getWandererDashboardData.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",
