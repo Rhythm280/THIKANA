@@ -1,11 +1,8 @@
-"""Tests for canonical identity authentication."""
-
-from uuid import uuid4
+"""Tests for canonical Supabase identity authentication."""
 
 import pytest
 
 from app.api.deps import optional_canonical_user
-from app.core.security import create_token_for_user
 
 
 @pytest.mark.asyncio
@@ -14,19 +11,16 @@ async def test_optional_canonical_user_returns_none_without_header() -> None:
 
 
 @pytest.mark.asyncio
-async def test_optional_canonical_user_rejects_legacy_jwt(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr("app.api.deps.settings.DEV_AUTH_USER_ID", str(uuid4()))
-    legacy_token = create_token_for_user(uuid4())
-    assert await optional_canonical_user(authorization=f"Bearer {legacy_token}") is None
+async def test_optional_canonical_user_rejects_invalid_bearer() -> None:
+    assert await optional_canonical_user(authorization="Bearer not-a-real-token") is None
 
 
-@pytest.mark.asyncio
-async def test_optional_canonical_user_uses_dev_auth_without_bearer(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    dev_id = uuid4()
-    monkeypatch.setattr("app.api.deps.settings.is_development", True)
-    monkeypatch.setattr("app.api.deps.settings.DEV_AUTH_USER_ID", str(dev_id))
-    assert await optional_canonical_user(authorization=None) == dev_id
+def test_supabase_token_payload_parsing() -> None:
+    from uuid import uuid4
+
+    from app.core.supabase_jwt import _payload_to_token_data
+
+    user_id = uuid4()
+    token_data = _payload_to_token_data({"sub": str(user_id), "exp": 9999999999})
+    assert token_data is not None
+    assert token_data.user_id == user_id

@@ -1,11 +1,10 @@
-import { isApiDataSource } from "@/src/lib/config/dataSource";
-import { ApiGeocodeRepository } from "@/src/lib/repositories/apiGeocodeRepository";
-import type { GeocodeRepository } from "@/src/lib/repositories/geocodeRepository";
 import { MockGeocodeRepository } from "@/src/lib/repositories/geocodeRepository";
+import type { GeocodeRepository } from "@/src/lib/repositories/geocodeRepository";
 
+/**
+ * Geocoding API backend is deferred during the auth-only backend phase.
+ * Always return the mock repository until the feature is rebuilt.
+ */
 export function createGeocodeRepository(): GeocodeRepository {
-    if (isApiDataSource()) {
-        return new ApiGeocodeRepository();
-    }
     return new MockGeocodeRepository();
 }

@@ -1,11 +1,10 @@
-import { isApiDataSource } from "@/src/lib/config/dataSource";
-import { ApiExperienceRepository } from "@/src/lib/repositories/apiExperienceRepository";
-import type { ExperienceRepository } from "@/src/lib/repositories/experienceRepository";
 import { MockExperienceRepository } from "@/src/lib/repositories/experienceRepository";
+import type { ExperienceRepository } from "@/src/lib/repositories/experienceRepository";
 
+/**
+ * Experiences API backend is deferred during the auth-only backend phase.
+ * Always return the mock repository until the feature is rebuilt.
+ */
 export function createExperienceRepository(): ExperienceRepository {
-    if (isApiDataSource()) {
-        return new ApiExperienceRepository();
-    }
     return new MockExperienceRepository();
 }

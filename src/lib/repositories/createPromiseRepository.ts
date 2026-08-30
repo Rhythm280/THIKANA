@@ -1,11 +1,10 @@
-import { isApiDataSource } from "@/src/lib/config/dataSource";
-import { ApiPromiseRepository } from "@/src/lib/repositories/apiPromiseRepository";
-import type { PromiseRepository } from "@/src/lib/repositories/promiseRepository";
 import { MockPromiseRepository } from "@/src/lib/repositories/promiseRepository";
+import type { PromiseRepository } from "@/src/lib/repositories/promiseRepository";
 
+/**
+ * Promise Board API backend is deferred during the auth-only backend phase.
+ * Always return the mock repository until the feature is rebuilt.
+ */
 export function createPromiseRepository(): PromiseRepository {
-    if (isApiDataSource()) {
-        return new ApiPromiseRepository();
-    }
     return new MockPromiseRepository();
 }
