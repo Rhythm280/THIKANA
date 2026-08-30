@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/src/lib/utils";
+import { useClientMounted } from "@/src/hooks/useClientMounted";
 
 interface AccessibleModalProps {
     isOpen: boolean;
@@ -11,6 +13,7 @@ interface AccessibleModalProps {
     description?: string;
     children: React.ReactNode;
     className?: string;
+    overlayClassName?: string;
     size?: "sm" | "md" | "lg" | "xl" | "full";
     closeOnOverlayClick?: boolean;
     closeOnEscape?: boolean;
@@ -31,31 +34,30 @@ export function AccessibleModal({
     description,
     children,
     className,
+    overlayClassName,
     size = "lg",
     closeOnOverlayClick = true,
     closeOnEscape = true,
 }: AccessibleModalProps) {
     const modalRef = useRef<HTMLDivElement>(null);
     const previousActiveElement = useRef<HTMLElement | null>(null);
+    const mounted = useClientMounted();
 
     // Focus management
     useEffect(() => {
-        if (isOpen) {
-            previousActiveElement.current = document.activeElement as HTMLElement;
-            // Prevent body scroll
-            document.body.style.overflow = "hidden";
-            // Focus the modal after animation starts
-            setTimeout(() => {
-                modalRef.current?.focus();
-            }, 100);
-        } else {
-            // Restore focus to trigger element
-            document.body.style.overflow = "";
-            previousActiveElement.current?.focus();
-        }
+        if (!isOpen) return;
+
+        previousActiveElement.current = document.activeElement as HTMLElement;
+        document.body.style.overflow = "hidden";
+
+        const timer = setTimeout(() => {
+            modalRef.current?.focus();
+        }, 100);
 
         return () => {
+            clearTimeout(timer);
             document.body.style.overflow = "";
+            previousActiveElement.current?.focus();
         };
     }, [isOpen]);
 
@@ -101,49 +103,53 @@ export function AccessibleModal({
         return () => document.removeEventListener("keydown", handleTabKey);
     }, [isOpen]);
 
-    if (!isOpen) return null;
+    if (!mounted) return null;
 
-    return (
+    return createPortal(
         <AnimatePresence>
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="fixed inset-0 z-50 flex items-center justify-center p-4"
-                onClick={closeOnOverlayClick ? onClose : undefined}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={title ? "modal-title" : undefined}
-                aria-describedby={description ? "modal-description" : undefined}
-            >
+            {isOpen ? (
                 <motion.div
+                    key="accessible-modal-overlay"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="fixed inset-0 bg-[#1A261B]/70 backdrop-blur-sm"
-                    aria-hidden="true"
-                />
-
-                <motion.div
-                    ref={modalRef}
-                    initial={{ y: 24, scale: 0.97, opacity: 0 }}
-                    animate={{ y: 0, scale: 1, opacity: 1 }}
-                    exit={{ y: 24, scale: 0.97, opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 28 }}
-                    className={cn(
-                        "relative w-full overflow-hidden rounded-[2rem] border border-[#3E2723]/[0.08] bg-[#F4F1EA] shadow-[0_32px_100px_rgba(30,20,10,0.25)]",
-                        sizeClasses[size],
-                        className,
-                    )}
-                    onClick={(e) => e.stopPropagation()}
-                    tabIndex={-1}
+                    className={cn("fixed inset-0 z-50 flex items-center justify-center p-4", overlayClassName)}
+                    onClick={closeOnOverlayClick ? onClose : undefined}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby={title ? "modal-title" : undefined}
+                    aria-describedby={description ? "modal-description" : undefined}
                 >
-                    <div className="noise-overlay rounded-[2rem]" aria-hidden="true" />
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-[#1A261B]/70 backdrop-blur-sm"
+                        aria-hidden="true"
+                    />
 
-                    {children}
+                    <motion.div
+                        ref={modalRef}
+                        initial={{ y: 24, scale: 0.97, opacity: 0 }}
+                        animate={{ y: 0, scale: 1, opacity: 1 }}
+                        exit={{ y: 24, scale: 0.97, opacity: 0 }}
+                        transition={{ type: "spring", stiffness: 300, damping: 28 }}
+                        className={cn(
+                            "relative w-full overflow-hidden rounded-[2rem] border border-[#3E2723]/[0.08] bg-[#F4F1EA] shadow-[0_32px_100px_rgba(30,20,10,0.25)]",
+                            sizeClasses[size],
+                            className,
+                        )}
+                        onClick={(e) => e.stopPropagation()}
+                        tabIndex={-1}
+                    >
+                        <div className="noise-overlay rounded-[2rem]" aria-hidden="true" />
+
+                        {children}
+                    </motion.div>
                 </motion.div>
-            </motion.div>
-        </AnimatePresence>
+            ) : null}
+        </AnimatePresence>,
+        document.body,
     );
 }
 

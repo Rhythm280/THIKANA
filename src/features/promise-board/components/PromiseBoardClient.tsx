@@ -1,20 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback } from "react";
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { Plus } from "lucide-react";
 import { usePromiseBoard } from "@/src/features/promise-board/hooks/usePromiseBoard";
 import { PromiseFilters } from "@/src/features/promise-board/components/PromiseFilters";
-import { PromisePinList } from "@/src/features/promise-board/components/PromisePinList";
-import { PromisePinDetail } from "@/src/features/promise-board/components/PromisePinDetail";
 import { PromiseForm } from "@/src/features/promise-board/components/PromiseForm";
+import { LocationNoticeBoard } from "@/src/features/promise-board/components/LocationNoticeBoard";
+import { AccessibleBoardList } from "@/src/features/promise-board/components/AccessibleBoardList";
+import { useReducedMotion } from "@/src/hooks/useReducedMotion";
 import styles from "./PromiseBoardClient.module.css";
 import type { PromisePin } from "@/src/types";
 
 const MapWrapper = dynamic(
     () => import("@/src/features/promise-board/components/MapComponent").then((mod) => mod.MapComponent),
-    { ssr: false, loading: () => <div className="flex h-full items-center justify-center bg-[#e8ddd0] text-sm text-[#3E2723]/50">Loading map…</div> },
+    { ssr: false, loading: () => <div className={styles.mapLoading}>Loading map…</div> },
 );
 
 interface PromiseBoardClientProps {
@@ -22,104 +23,117 @@ interface PromiseBoardClientProps {
 }
 
 export function PromiseBoardClient({ initialPins }: PromiseBoardClientProps) {
+    const prefersReducedMotion = useReducedMotion();
     const {
         filter,
         setFilter,
-        selectedPinId,
-        setSelectedPinId,
-        visiblePins,
-        selectedPin,
+        selectedBoardKey,
+        selectedBoard,
+        expandedPin,
+        locationBoards,
         isSubmitting,
         geocodeError,
+        submitError,
         draft,
         setDraft,
         showForm,
-        setShowForm,
+        openBoard,
+        closeBoard,
+        selectPin,
+        closeExpandedPin,
+        openCreateForm,
+        closeCreateForm,
         handleSubmit,
-        handleRemovePin,
         refreshPinsForBounds,
-        submitError,
+        lastTriggerRef,
     } = usePromiseBoard({ initialPins });
 
-    const [isMobile, setIsMobile] = useState(false);
+    const handleSelectBoard = useCallback(
+        (boardKey: string) => {
+            openBoard(boardKey, document.activeElement as HTMLElement);
+        },
+        [openBoard],
+    );
 
-    useEffect(() => {
-        const checkMobile = () => setIsMobile(window.innerWidth < 1024);
-        checkMobile();
-        window.addEventListener("resize", checkMobile);
-        return () => window.removeEventListener("resize", checkMobile);
-    }, []);
+    const handlePinPromise = useCallback(() => {
+        openCreateForm(selectedBoard?.label ?? "");
+    }, [openCreateForm, selectedBoard?.label]);
+
+    const mapDimmed = !!selectedBoardKey;
 
     return (
+        <>
         <div className={styles.promiseBoard}>
-            <div className={styles.mapWrapper}>
-                <MapWrapper
-                    pins={visiblePins}
-                    selectedPinId={selectedPinId}
-                    onSelectPin={setSelectedPinId}
-                    onBoundsChange={refreshPinsForBounds}
-                />
-            </div>
-
-            {/* Desktop Sidebar */}
-            <div className={styles.sidebarWrapper} aria-hidden={isMobile}>
-                <div className={styles.sidebar}>
-                    <div className={styles.sidebarHeader}>
-                        <div className="noise-overlay rounded-t-[1.75rem]" aria-hidden="true" />
-                        <div className="relative z-10">
-                            <p className="font-mono text-[10px] uppercase tracking-[0.4em] text-[#C85A32]">
-                                Digital Corkboard
-                            </p>
-                            <h1 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-[#2E241B] sm:text-3xl">
-                                The Promise Board
-                            </h1>
-                            <p className="mt-2 text-sm leading-relaxed text-[#2E241B]/60">
-                                Notes, whispers, and guidance left by travelers who walked before you.
-                            </p>
-
-                            <PromiseFilters filter={filter} onFilterChange={setFilter} />
-                        </div>
-                    </div>
-
-                    <div className={styles.sidebarContent}>
-                        <PromisePinList
-                            pins={visiblePins}
-                            selectedPinId={selectedPinId}
-                            onSelectPin={setSelectedPinId}
-                            onRemovePin={handleRemovePin}
-                        />
-                    </div>
+            <header className={styles.pageHeader}>
+                <div className={styles.headerContent}>
+                    <p className={styles.eyebrow}>Traveler Notice Boards</p>
+                    <h1 className={styles.title}>The Promise Board</h1>
+                    <p className={styles.intro}>
+                        Notes, whispers, and guidance left by Wanderers who walked before you.
+                        Tap a location on the map to open its board.
+                    </p>
+                    <PromiseFilters filter={filter} onFilterChange={setFilter} />
+                    {!selectedBoardKey ? (
+                        <button
+                            type="button"
+                            className={styles.headerCta}
+                            onClick={() => openCreateForm()}
+                        >
+                            <Plus size={14} aria-hidden="true" />
+                            Pin a Promise
+                        </button>
+                    ) : null}
                 </div>
+            </header>
+
+            <div className={styles.mapArea}>
+                <AccessibleBoardList
+                    boards={locationBoards}
+                    selectedBoardKey={selectedBoardKey}
+                    onSelectBoard={handleSelectBoard}
+                />
+
+                <div
+                    className={`${styles.mapWrapper} ${mapDimmed ? styles.mapDimmed : ""}`}
+                    aria-hidden={mapDimmed}
+                >
+                    <MapWrapper
+                        boards={locationBoards}
+                        selectedBoardKey={selectedBoardKey}
+                        onSelectBoard={handleSelectBoard}
+                        onBoundsChange={refreshPinsForBounds}
+                    />
+                </div>
+
             </div>
 
-            <AnimatePresence>
-                <PromisePinDetail pin={selectedPin} onClose={() => setSelectedPinId(null)} />
-            </AnimatePresence>
-
-            <motion.button
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.5, type: "spring", stiffness: 260, damping: 20 }}
-                onClick={() => setShowForm(true)}
-                className={styles.fab}
-                aria-label="Create new promise"
-            >
-                <Plus size={18} strokeWidth={2.5} />
-                Leave a Promise
-            </motion.button>
-
-            <AnimatePresence>
-                <PromiseForm
-                    isOpen={showForm}
-                    onClose={() => setShowForm(false)}
-                    isSubmitting={isSubmitting}
-                    geocodeError={geocodeError}
-                    submitError={submitError}
-                    draft={draft}
-                    onDraftChange={setDraft}
-                    onSubmit={handleSubmit}
-                />
-            </AnimatePresence>
         </div>
+
+        <LocationNoticeBoard
+            board={selectedBoard}
+            expandedPin={expandedPin}
+            onCloseBoard={closeBoard}
+            onSelectPin={selectPin}
+            onClosePin={closeExpandedPin}
+            onPinPromise={handlePinPromise}
+            prefersReducedMotion={prefersReducedMotion}
+            createFormOpen={showForm}
+            triggerRef={lastTriggerRef}
+        />
+
+        <AnimatePresence>
+            <PromiseForm
+                isOpen={showForm}
+                onClose={closeCreateForm}
+                isSubmitting={isSubmitting}
+                geocodeError={geocodeError}
+                submitError={submitError}
+                draft={draft}
+                onDraftChange={setDraft}
+                onSubmit={handleSubmit}
+                elevated={!!selectedBoardKey}
+            />
+        </AnimatePresence>
+        </>
     );
 }

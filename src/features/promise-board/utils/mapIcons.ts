@@ -1,4 +1,5 @@
 import type { PromisePin } from "@/src/features/promise-board/types";
+import type { PromiseBoardLocation } from "@/src/features/promise-board/utils/groupPromisesByLocation";
 import { divIcon, type LatLngExpression } from "leaflet";
 import { getPinStyle, getRotation, truncateDescription } from "@/src/features/promise-board/utils/pinStyles";
 
@@ -11,6 +12,38 @@ function escapeHtml(str: string): string {
         .replace(/'/g, "\u0026#39;");
 }
 
+export function createBoardMarkerIcon(
+    board: PromiseBoardLocation,
+    isSelected: boolean,
+): ReturnType<typeof divIcon> {
+    const count = board.promises.length;
+    const shortLabel = escapeHtml(board.label.split(",")[0].trim());
+    const selectedClass = isSelected ? "board-marker selected" : "board-marker";
+
+    const html = `
+        <div
+            class="${selectedClass}"
+            role="button"
+            tabindex="0"
+            aria-label="${shortLabel} promise board, ${count} promise${count === 1 ? "" : "s"}"
+        >
+            <div class="board-marker__pin" aria-hidden="true"></div>
+            <div class="board-marker__body">
+                <div class="board-marker__label">${shortLabel}</div>
+                <div class="board-marker__count">${count}</div>
+            </div>
+        </div>
+    `;
+
+    return divIcon({
+        html,
+        className: "bg-transparent border-none",
+        iconSize: [120, 72],
+        iconAnchor: [60, 72],
+    });
+}
+
+/** @deprecated Individual sticky-note markers replaced by location board markers. */
 export function createStickyNoteIcon(pin: PromisePin, isSelected: boolean): ReturnType<typeof divIcon> {
     const style = getPinStyle(pin.category);
     const rotation = getRotation(pin.id);

@@ -19,9 +19,10 @@ interface PromiseFormProps {
     };
     onDraftChange: (field: "title" | "location" | "category" | "description", value: string) => void;
     onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+    elevated?: boolean;
 }
 
-export function PromiseForm({ isOpen, onClose, isSubmitting, geocodeError, submitError, draft, onDraftChange, onSubmit }: PromiseFormProps) {
+export function PromiseForm({ isOpen, onClose, isSubmitting, geocodeError, submitError, draft, onDraftChange, onSubmit, elevated = false }: PromiseFormProps) {
     return (
         <AccessibleModal
             isOpen={isOpen}
@@ -29,6 +30,7 @@ export function PromiseForm({ isOpen, onClose, isSubmitting, geocodeError, submi
             title="Leave a mark for the next traveler"
             description="Share a note, tip, or warning for future wanderers."
             size="lg"
+            overlayClassName={elevated ? "z-[250]" : undefined}
             closeOnOverlayClick={true}
             closeOnEscape={true}
         >

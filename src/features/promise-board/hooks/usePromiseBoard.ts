@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef } from "react";
 import { promiseService } from "@/src/lib/services";
 import { GeocoderError, geocodeLocation } from "@/src/lib/services/geocodeService";
 import { isApiDataSource } from "@/src/lib/config/dataSource";
 import type { MapBounds } from "@/src/lib/api/mappers/promiseMapper";
 import { getFallbackCoordinates } from "@/src/features/promise-board/services/geocoder";
+import {
+    groupPromisesByLocation,
+    type PromiseBoardLocation,
+} from "@/src/features/promise-board/utils/groupPromisesByLocation";
 import type { PromisePin, PinCategory } from "@/src/types";
 import { ApiError } from "@/src/lib/api/client";
 
@@ -24,13 +28,15 @@ interface UsePromiseBoardProps {
 
 export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
     const [filter, setFilter] = useState<Filter>("all");
-    const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
+    const [selectedBoardKey, setSelectedBoardKey] = useState<string | null>(null);
+    const [expandedPinId, setExpandedPinId] = useState<string | null>(null);
     const [showForm, setShowForm] = useState(false);
     const [pins, setPins] = useState<PromisePin[]>(initialPins);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [geocodeError, setGeocodeError] = useState<string | null>(null);
     const [submitError, setSubmitError] = useState<string | null>(null);
     const apiMode = isApiDataSource();
+    const lastTriggerRef = useRef<HTMLElement | null>(null);
 
     const [draft, setDraftState] = useState<CreatePinDraft>({
         title: "",
@@ -43,12 +49,51 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
         return pins.filter((pin) => filter === "all" || pin.category === filter);
     }, [filter, pins]);
 
-    const selectedPin = useMemo(() => {
-        return pins.find((pin) => pin.id === selectedPinId) ?? null;
-    }, [pins, selectedPinId]);
+    const locationBoards = useMemo(() => {
+        return groupPromisesByLocation(visiblePins);
+    }, [visiblePins]);
+
+    const selectedBoard = useMemo(() => {
+        return locationBoards.find((board) => board.key === selectedBoardKey) ?? null;
+    }, [locationBoards, selectedBoardKey]);
+
+    const expandedPin = useMemo(() => {
+        if (!expandedPinId) return null;
+        return pins.find((pin) => pin.id === expandedPinId) ?? null;
+    }, [pins, expandedPinId]);
 
     const setDraft = useCallback((field: keyof CreatePinDraft, value: string) => {
         setDraftState((prev) => ({ ...prev, [field]: value }));
+    }, []);
+
+    const openBoard = useCallback((boardKey: string, trigger?: HTMLElement | null) => {
+        lastTriggerRef.current = trigger ?? (document.activeElement as HTMLElement);
+        setSelectedBoardKey(boardKey);
+        setExpandedPinId(null);
+    }, []);
+
+    const closeBoard = useCallback(() => {
+        setSelectedBoardKey(null);
+        setExpandedPinId(null);
+    }, []);
+
+    const selectPin = useCallback((pinId: string) => {
+        setExpandedPinId(pinId);
+    }, []);
+
+    const closeExpandedPin = useCallback(() => {
+        setExpandedPinId(null);
+    }, []);
+
+    const openCreateForm = useCallback((location?: string) => {
+        if (location) {
+            setDraftState((prev) => ({ ...prev, location }));
+        }
+        setShowForm(true);
+    }, []);
+
+    const closeCreateForm = useCallback(() => {
+        setShowForm(false);
     }, []);
 
     const refreshPinsForBounds = useCallback(async (bounds: MapBounds) => {
@@ -67,7 +112,7 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
         try {
             await promiseService.deletePin(pinId);
             setPins((current) => current.filter((pin) => pin.id !== pinId));
-            if (selectedPinId === pinId) setSelectedPinId(null);
+            if (expandedPinId === pinId) setExpandedPinId(null);
         } catch (error) {
             if (error instanceof ApiError && error.status === 401) {
                 setSubmitError("Sign in is required to delete promises.");
@@ -75,7 +120,7 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
                 setSubmitError("Unable to delete this promise right now.");
             }
         }
-    }, [selectedPinId]);
+    }, [expandedPinId]);
 
     const handleSubmit = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -84,6 +129,8 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
         setIsSubmitting(true);
         setGeocodeError(null);
         setSubmitError(null);
+
+        const boardKeyForLocation = selectedBoardKey;
 
         try {
             if (apiMode) {
@@ -97,7 +144,9 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
                     author: "",
                 });
                 setPins((current) => [created, ...current]);
-                setSelectedPinId(created.id);
+                if (!boardKeyForLocation) {
+                    setExpandedPinId(created.id);
+                }
                 setDraftState({ title: "", location: "", category: "tip", description: "" });
                 setShowForm(false);
                 return;
@@ -120,7 +169,11 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
 
             const created = await promiseService.createPin(newPin);
             setPins((current) => [created, ...current]);
-            setSelectedPinId(created.id);
+
+            if (!boardKeyForLocation) {
+                setExpandedPinId(created.id);
+            }
+
             setDraftState({ title: "", location: "", category: "tip", description: "" });
             setShowForm(false);
         } catch (error) {
@@ -149,33 +202,47 @@ export function usePromiseBoard({ initialPins }: UsePromiseBoardProps) {
                 };
                 const created = await promiseService.createPin(newPin);
                 setPins((current) => [created, ...current]);
-                setSelectedPinId(created.id);
+
+                if (!boardKeyForLocation) {
+                    setExpandedPinId(created.id);
+                }
+
                 setDraftState({ title: "", location: "", category: "tip", description: "" });
                 setShowForm(false);
             }
         } finally {
             setIsSubmitting(false);
         }
-    }, [apiMode, draft, pins.length]);
+    }, [apiMode, draft, pins.length, selectedBoardKey]);
 
     return {
         pins,
         filter,
         setFilter,
-        selectedPinId,
-        setSelectedPinId,
+        selectedBoardKey,
+        selectedBoard,
+        expandedPinId,
+        expandedPin,
+        locationBoards,
         visiblePins,
-        selectedPin,
         isSubmitting,
         geocodeError,
         submitError,
         draft,
         setDraft,
         showForm,
-        setShowForm,
+        openBoard,
+        closeBoard,
+        selectPin,
+        closeExpandedPin,
+        openCreateForm,
+        closeCreateForm,
         handleSubmit,
         handleRemovePin,
         refreshPinsForBounds,
+        lastTriggerRef,
         apiMode,
     };
 }
+
+export type { PromiseBoardLocation };
