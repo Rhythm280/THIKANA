@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Coffee, Compass, MapPin } from "lucide-react";
 import styles from "@/src/features/auth/styles/Auth.module.css";
 
-type AuthVariant = "login" | "register";
+type AuthVariant = "login" | "register" | "recovery";
 
 const BACKGROUNDS: Record<AuthVariant, { image: string; alt: string }> = {
     login: {
@@ -14,6 +14,10 @@ const BACKGROUNDS: Record<AuthVariant, { image: string; alt: string }> = {
     register: {
         image: "https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1920&q=80",
         alt: "Warm café interior with travelers",
+    },
+    recovery: {
+        image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1920&q=80",
+        alt: "Mountain road at golden hour",
     },
 };
 

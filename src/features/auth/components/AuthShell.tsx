@@ -2,14 +2,42 @@ import Link from "next/link";
 import { AuthBackground } from "@/src/features/auth/components/AuthBackground";
 import styles from "@/src/features/auth/styles/Auth.module.css";
 
+type AuthShellVariant = "login" | "register" | "recovery";
+
 interface AuthShellProps {
     children: React.ReactNode;
     alternateHref: string;
     alternateLabel: string;
-    variant: "login" | "register";
+    variant: AuthShellVariant;
 }
 
+const SHELL_COPY: Record<
+    AuthShellVariant,
+    { mobileTitle: string; headerShort: string; title: string; body: string }
+> = {
+    login: {
+        mobileTitle: "Welcome back",
+        headerShort: "Join",
+        title: "Welcome back to the road.",
+        body: "Sign in to pick up where your last journey paused — notes left, stories waiting, paths yet to cross.",
+    },
+    register: {
+        mobileTitle: "Join the journey",
+        headerShort: "Sign in",
+        title: "Begin your THIKANA chapter.",
+        body: "Join as a wanderer or register your café. The community gathers where journeys slow down.",
+    },
+    recovery: {
+        mobileTitle: "Reset your password",
+        headerShort: "Sign in",
+        title: "Find your way back.",
+        body: "Request a reset link or choose a new password. Your THIKANA session stays with Supabase.",
+    },
+};
+
 export function AuthShell({ children, alternateHref, alternateLabel, variant }: AuthShellProps) {
+    const copy = SHELL_COPY[variant];
+
     return (
         <div className={styles.shell}>
             <AuthBackground variant={variant} />
@@ -20,9 +48,7 @@ export function AuthShell({ children, alternateHref, alternateLabel, variant }: 
                 </Link>
                 <Link href={alternateHref} className={styles.headerLink}>
                     <span className={styles.headerLinkFull}>{alternateLabel}</span>
-                    <span className={styles.headerLinkShort}>
-                        {variant === "login" ? "Join" : "Sign in"}
-                    </span>
+                    <span className={styles.headerLinkShort}>{copy.headerShort}</span>
                 </Link>
             </header>
 
@@ -31,9 +57,7 @@ export function AuthShell({ children, alternateHref, alternateLabel, variant }: 
                     <div className={styles.formColumn}>
                         <div className={styles.formMobileHero}>
                             <p className={styles.formMobileBrand}>THIKANA</p>
-                            <h2 className={styles.formMobileTitle}>
-                                {variant === "login" ? "Welcome back" : "Join the journey"}
-                            </h2>
+                            <h2 className={styles.formMobileTitle}>{copy.mobileTitle}</h2>
                         </div>
                         {children}
                     </div>
@@ -42,16 +66,8 @@ export function AuthShell({ children, alternateHref, alternateLabel, variant }: 
                 <aside className={styles.atmosphere} aria-label="About THIKANA">
                     <div className={styles.atmosphereInner}>
                         <p className={styles.eyebrow}>A place for paths to cross</p>
-                        <h1 className={styles.atmosphereTitle}>
-                            {variant === "login"
-                                ? "Welcome back to the road."
-                                : "Begin your THIKANA chapter."}
-                        </h1>
-                        <p className={styles.atmosphereCopy}>
-                            {variant === "login"
-                                ? "Sign in to pick up where your last journey paused — notes left, stories waiting, paths yet to cross."
-                                : "Join as a wanderer or register your café. The community gathers where journeys slow down."}
-                        </p>
+                        <h1 className={styles.atmosphereTitle}>{copy.title}</h1>
+                        <p className={styles.atmosphereCopy}>{copy.body}</p>
                         <div className={styles.coordinates}>32.25°N · 78.03°E · Spiti Valley</div>
                     </div>
                     <svg className={styles.routeLine} viewBox="0 0 320 120" aria-hidden="true">

@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { PasswordField } from "@/src/features/auth/components/PasswordField";
 import { RoleSelector } from "@/src/features/auth/components/RoleSelector";
 import { login } from "@/src/features/auth/services/authService";
 import type { AccountRole } from "@/src/features/auth/types";
+import { getAuthQueryMessage } from "@/src/features/auth/utils/authQueryMessages";
+import { postLoginRedirectPath } from "@/src/features/auth/utils/safeAuthRedirect";
 import { isValidEmail } from "@/src/features/auth/utils/validation";
 import styles from "@/src/features/auth/styles/Auth.module.css";
 
@@ -17,14 +19,25 @@ interface LoginErrors {
 
 export function LoginForm() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const [role, setRole] = useState<AccountRole>("wanderer");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [rememberMe, setRememberMe] = useState(false);
     const [errors, setErrors] = useState<LoginErrors>({});
-    const [notice, setNotice] = useState<string | null>(null);
-    const [formError, setFormError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(() =>
+        getAuthQueryMessage(searchParams.get("auth_notice"), "notice"),
+    );
+    const [formError, setFormError] = useState<string | null>(() =>
+        getAuthQueryMessage(searchParams.get("auth_error"), "error"),
+    );
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const errorRef = useRef<HTMLParagraphElement>(null);
+
+    useEffect(() => {
+        if (formError) {
+            errorRef.current?.focus();
+        }
+    }, [formError]);
 
     function validate(): LoginErrors {
         const next: LoginErrors = {};
@@ -36,24 +49,30 @@ export function LoginForm() {
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (isSubmitting) return;
+
         setNotice(null);
         setFormError(null);
 
         const nextErrors = validate();
         setErrors(nextErrors);
-        if (Object.keys(nextErrors).length > 0) return;
+        if (Object.keys(nextErrors).length > 0) {
+            const firstId = nextErrors.email ? "login-email" : "login-password";
+            document.getElementById(firstId)?.focus();
+            return;
+        }
 
         setIsSubmitting(true);
         const result = await login({ role, email, password });
         setIsSubmitting(false);
-        void rememberMe;
 
         if (!result.ok) {
             setFormError(result.message);
             return;
         }
 
-        router.push("/");
+        const nextPath = postLoginRedirectPath(result.profile.account_type, searchParams.get("next"));
+        router.push(nextPath);
         router.refresh();
     }
 
@@ -102,27 +121,18 @@ export function LoginForm() {
                     error={errors.password}
                 />
 
-                <div className={styles.checkboxRow}>
-                    <input
-                        id="login-remember"
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={rememberMe}
-                        onChange={(event) => setRememberMe(event.target.checked)}
-                    />
-                    <label htmlFor="login-remember">Remember me</label>
+                <div className={styles.formToolbar}>
+                    <Link href="/forgot-password" className={styles.forgotLink}>
+                        Forgot password?
+                    </Link>
                 </div>
-
-                <span className={styles.forgotLink} aria-disabled="true" title="Password reset coming soon">
-                    Forgot password?
-                </span>
 
                 <button type="submit" className={styles.submitButton} disabled={isSubmitting}>
                     {isSubmitting ? "Checking in…" : "Log in"}
                 </button>
 
                 {formError ? (
-                    <p className={styles.formError} role="alert">
+                    <p ref={errorRef} className={styles.formError} role="alert" tabIndex={-1}>
                         {formError}
                     </p>
                 ) : null}

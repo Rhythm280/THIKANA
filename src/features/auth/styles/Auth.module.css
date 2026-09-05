@@ -708,32 +708,31 @@
     outline-offset: 2px;
 }
 
-.checkboxRow {
+.formToolbar {
     display: flex;
-    align-items: flex-start;
-    gap: 0.625rem;
-    font-size: 0.875rem;
-    color: color-mix(in srgb, var(--color-deep) 75%, transparent);
+    justify-content: flex-end;
+    align-items: center;
     min-width: 0;
 }
 
-.checkboxRow label {
-    overflow-wrap: anywhere;
-    line-height: 1.45;
-    padding-top: 0.125rem;
-}
-
-.checkbox {
-    width: 1.125rem;
-    height: 1.125rem;
-    accent-color: var(--color-terracotta);
-}
-
 .forgotLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     font-size: 0.875rem;
-    color: color-mix(in srgb, var(--color-wood) 55%, transparent);
-    text-decoration: line-through;
-    cursor: not-allowed;
+    font-weight: 600;
+    color: var(--color-terracotta);
+    text-decoration: none;
+}
+
+.forgotLink:hover {
+    text-decoration: underline;
+}
+
+.forgotLink:focus-visible {
+    outline: 3px solid var(--color-terracotta);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
 }
 
 .submitButton {
@@ -753,6 +752,11 @@
     box-shadow: 0 4px 16px color-mix(in srgb, var(--color-terracotta) 28%, transparent);
 }
 
+.form > a.secondaryButton,
+.form > a.submitButton {
+    width: 100%;
+}
+
 .submitButton:hover:not(:disabled) {
     filter: brightness(1.05);
 }
@@ -765,6 +769,16 @@
 .submitButton:focus-visible {
     outline: 3px solid var(--color-wood);
     outline-offset: 2px;
+}
+
+a.submitButton,
+a.secondaryButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    text-align: center;
+    box-sizing: border-box;
 }
 
 .secondaryButton {

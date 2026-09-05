@@ -51,14 +51,31 @@ export type AuthErrorResult = {
     message: string;
 };
 
+export type AuthGenericSuccessResult = {
+    ok: true;
+    message: string;
+};
+
 export type RegisterResult = AuthSuccessResult | AuthEmailConfirmationResult | AuthErrorResult;
 export type LoginResult = AuthSuccessResult | AuthErrorResult;
+export type PasswordResetRequestResult = AuthGenericSuccessResult | AuthErrorResult;
+export type PasswordUpdateResult = AuthGenericSuccessResult | AuthErrorResult;
 
-function getEmailRedirectTo(): string {
+const GENERIC_RESET_REQUEST_MESSAGE =
+    "If an account exists for that email, we've sent password reset instructions.";
+
+const GENERIC_RESEND_MESSAGE =
+    "If that email still needs confirmation, we've sent another message.";
+
+function getEmailRedirectTo(nextPath?: string): string {
     if (typeof window === "undefined") {
         return "";
     }
-    return `${window.location.origin}/auth/callback`;
+    const url = new URL("/auth/callback", window.location.origin);
+    if (nextPath) {
+        url.searchParams.set("next", nextPath);
+    }
+    return url.toString();
 }
 
 async function fetchProfile(userId: string): Promise<UserProfile | null> {
@@ -98,7 +115,7 @@ export async function register(input: RegisterInput): Promise<RegisterResult> {
         email: input.email.trim(),
         password: input.password,
         options: {
-            emailRedirectTo: getEmailRedirectTo(),
+            emailRedirectTo: getEmailRedirectTo("/"),
             data: buildRegistrationMetadata(input),
         },
     });
@@ -133,6 +150,30 @@ export async function register(input: RegisterInput): Promise<RegisterResult> {
         requiresEmailConfirmation: false,
         profile,
     };
+}
+
+export async function resendConfirmationEmail(email: string): Promise<AuthGenericSuccessResult | AuthErrorResult> {
+    const supabase = createClient();
+    const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: {
+            emailRedirectTo: getEmailRedirectTo("/"),
+        },
+    });
+
+    if (error) {
+        const mapped = mapAuthErrorMessage(error);
+        if (mapped.includes("Too many email requests")) {
+            return { ok: false, message: mapped };
+        }
+        if (mapped.includes("could not reach")) {
+            return { ok: false, message: mapped };
+        }
+        return { ok: true, message: GENERIC_RESEND_MESSAGE };
+    }
+
+    return { ok: true, message: GENERIC_RESEND_MESSAGE };
 }
 
 export async function login(input: LoginInput): Promise<LoginResult> {
@@ -175,24 +216,43 @@ export async function login(input: LoginInput): Promise<LoginResult> {
     };
 }
 
-export async function logout(): Promise<void> {
+export async function requestPasswordReset(email: string): Promise<PasswordResetRequestResult> {
     const supabase = createClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: getEmailRedirectTo("/reset-password"),
+    });
+
+    if (error) {
+        const mapped = mapAuthErrorMessage(error);
+        if (mapped.includes("Too many email requests") || mapped.includes("could not reach")) {
+            return { ok: false, message: mapped };
+        }
+        return { ok: true, message: GENERIC_RESET_REQUEST_MESSAGE };
+    }
+
+    return { ok: true, message: GENERIC_RESET_REQUEST_MESSAGE };
+}
+
+export async function updatePassword(password: string): Promise<PasswordUpdateResult> {
+    const supabase = createClient();
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+
+    if (userError || !userData.user) {
+        return {
+            ok: false,
+            message: "This password-reset link is invalid or has expired.",
+        };
+    }
+
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) {
+        return { ok: false, message: mapAuthErrorMessage(error) };
+    }
+
     await supabase.auth.signOut();
-}
 
-export async function getCurrentUser() {
-    const supabase = createClient();
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) {
-        return null;
-    }
-    return data.user;
-}
-
-export async function getCurrentProfile(): Promise<UserProfile | null> {
-    const user = await getCurrentUser();
-    if (!user) {
-        return null;
-    }
-    return fetchProfile(user.id);
+    return {
+        ok: true,
+        message: "Your password has been updated. Sign in with your new password.",
+    };
 }

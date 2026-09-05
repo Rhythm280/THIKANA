@@ -6,8 +6,9 @@ import { useState } from "react";
 import { ROLE_CONFIG } from "@/src/features/auth/constants";
 import { PasswordField } from "@/src/features/auth/components/PasswordField";
 import { RoleSelector } from "@/src/features/auth/components/RoleSelector";
-import { register } from "@/src/features/auth/services/authService";
+import { register, resendConfirmationEmail } from "@/src/features/auth/services/authService";
 import type { AccountRole } from "@/src/features/auth/types";
+import { dashboardPathForRole } from "@/src/features/auth/utils/safeAuthRedirect";
 import { isValidEmail, isValidPassword, passwordsMatch } from "@/src/features/auth/utils/validation";
 import styles from "@/src/features/auth/styles/Auth.module.css";
 
@@ -35,6 +36,8 @@ export function RegisterForm() {
     const [notice, setNotice] = useState<string | null>(null);
     const [formError, setFormError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isResending, setIsResending] = useState(false);
+    const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
 
     const copy = ROLE_CONFIG[role];
 
@@ -78,12 +81,28 @@ export function RegisterForm() {
 
     async function handleRegister(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (isSubmitting) return;
         setNotice(null);
         setFormError(null);
 
         const nextErrors = validateStepTwo();
         setErrors(nextErrors);
-        if (Object.keys(nextErrors).length > 0) return;
+        if (Object.keys(nextErrors).length > 0) {
+            const firstField =
+                nextErrors.fullName
+                    ? "register-full-name"
+                    : nextErrors.cafeName
+                      ? "register-cafe-name"
+                      : nextErrors.contactName
+                        ? "register-contact-name"
+                        : nextErrors.email
+                          ? "register-email"
+                          : nextErrors.password
+                            ? "register-password"
+                            : "register-confirm-password";
+            document.getElementById(firstField)?.focus();
+            return;
+        }
 
         setIsSubmitting(true);
 
@@ -111,12 +130,57 @@ export function RegisterForm() {
         }
 
         if (result.requiresEmailConfirmation) {
+            setAwaitingConfirmation(true);
             setNotice(result.message);
             return;
         }
 
-        router.push("/");
+        router.push(dashboardPathForRole(result.profile.account_type));
         router.refresh();
+    }
+
+    async function handleResend() {
+        if (isResending) return;
+        setFormError(null);
+        setIsResending(true);
+        const result = await resendConfirmationEmail(email);
+        setIsResending(false);
+        if (!result.ok) {
+            setFormError(result.message);
+            return;
+        }
+        setNotice(result.message);
+    }
+
+    if (awaitingConfirmation) {
+        return (
+            <div className={styles.formCard}>
+                <div className={styles.form}>
+                    <p className={styles.formStepLabel}>Check your email</p>
+                    {notice ? (
+                        <p className={styles.notice} role="status">
+                            {notice}
+                        </p>
+                    ) : null}
+                    {formError ? (
+                        <p className={styles.formError} role="alert">
+                            {formError}
+                        </p>
+                    ) : null}
+                    <button
+                        type="button"
+                        className={styles.submitButton}
+                        onClick={() => void handleResend()}
+                        disabled={isResending}
+                    >
+                        {isResending ? "Sending…" : "Resend confirmation email"}
+                    </button>
+                    <Link href="/login" className={styles.secondaryButton}>
+                        Back to login
+                    </Link>
+                </div>
+            </div>
+        );
     }
 
     return (
